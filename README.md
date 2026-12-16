@@ -13,7 +13,9 @@ or delete `loveable`. Production releases from `main` are not configured here.
 
 ## Run the site
 
-Use Node.js 22.19 or later and Bun with the committed lockfile:
+Use Node.js 22.19 or later and Bun with the committed lockfile. The
+`.node-version` file pins Cloudflare builds to Node.js 22, the version this
+site is verified on:
 
 ```sh
 bun install --frozen-lockfile
@@ -61,6 +63,10 @@ for `jamesconsultingllc/axiom` without removing other repository grants.
 In the dev Worker's **Settings > Builds**, connect the repository root using
 a dedicated build token. Set the live branch to `develop` and enable preview
 builds. No GitHub Actions workflow or GitHub deployment credentials are needed.
+
+Replace the dashboard defaults, an empty build command and bare
+`npx wrangler deploy` and `npx wrangler preview`. This Worker's configuration
+lives under `env.dev`, so the defaults have nothing to build or deploy.
 
 - Build: `bun install --frozen-lockfile && bun run build`
 - Deploy: `npx wrangler@4.173.1 deploy --config wrangler.jsonc --env dev`
