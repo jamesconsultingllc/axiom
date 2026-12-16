@@ -184,6 +184,13 @@ test("Axiom provisions only the reviewed development build, never both Workers",
   ]);
 });
 
+test("Axiom serves every branch preview as a subdomain of its development domain", () => {
+  const { env } = JSON.parse(readFileSync(join(__dirname, "..", "wrangler.jsonc")));
+  assert.deepEqual(env.dev.routes, [
+    { pattern: "axiom.jamesconsulting.biz", custom_domain: true, previews_enabled: true },
+  ]);
+});
+
 test("a failed site build cannot publish a stale Worker", (t) => {
   const dir = project(t);
   const repo = github({ name: "axiom", id: 1498638670 });

@@ -88,7 +88,9 @@ function setup(provider, root, run = execSync, ...options) {
             compatibility_flags: ["nodejs_compat"],
             assets: { directory: "./.output/public", binding: "ASSETS" },
             previews: {},
-            routes: [{ pattern: "axiom.jamesconsulting.biz", custom_domain: true }],
+            routes: [
+              { pattern: "axiom.jamesconsulting.biz", custom_domain: true, previews_enabled: true },
+            ],
           },
         }
       : { dev: { assets, previews: {} }, prod: { assets } },

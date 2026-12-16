@@ -18,6 +18,12 @@ Feature: Select one host for a new or existing GitHub client repository
     And the dev Worker supports isolated native branch previews
     And no GitHub Actions workflow is installed
 
+  Scenario: Branch previews on the development domain
+    Given axiom.jamesconsulting.biz is enabled for previews
+    When a pull request previews the branch feature/contact-email
+    Then it is served at feature-contact-email.axiom.jamesconsulting.biz
+    And axiom.jamesconsulting.biz keeps serving the deployed development site
+
   Scenario: Touch targets and the mobile hero
     When I use a phone as narrow as 320 pixels
     Then the footer company profile link is at least 44 by 44 pixels

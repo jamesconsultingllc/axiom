@@ -67,4 +67,16 @@ builds. No GitHub Actions workflow or GitHub deployment credentials are needed.
 - Preview: `npx wrangler@4.173.1 preview --config wrangler.jsonc --env dev`
 
 Use a feature PR to verify that Cloudflare posts a separate preview URL and
-the live domain remains unchanged. Preview URLs are public by default.
+the live domain remains unchanged.
+
+Each Preview is named after its branch, so `feature/contact-email` is served at
+`feature-contact-email.axiom.jamesconsulting.biz`. The dev domain's route sets
+`previews_enabled` in `wrangler.jsonc` for this; it takes effect on the next
+`deploy`. The workers.dev address
+`feature-contact-email-axiom-1498638670-dev.james-consulting-llc.workers.dev`
+keeps working. Cloudflare creates the wildcard DNS record and certificate when
+the first Preview is created, and the certificate can take a few minutes.
+
+Preview URLs are public by default. Only workers.dev previews get an
+`X-Robots-Tag: noindex` header automatically; protect the custom-domain ones
+with Cloudflare Access or a header if they should stay out of search results.

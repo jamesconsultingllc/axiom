@@ -16,7 +16,8 @@
       "routes": [
         {
           "pattern": "axiom.jamesconsulting.biz",
-          "custom_domain": true
+          "custom_domain": true,
+          "previews_enabled": true
         }
       ]
     }
