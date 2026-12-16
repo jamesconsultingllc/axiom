@@ -84,7 +84,10 @@ describe("Submitting the contact form", () => {
       }),
     ]);
     expect(html).toContain(`src="cid:${attachments[0].contentId}"`);
-    expect(attachments[0].content).toBe(readFileSync("public/email/axiom-logo.png", "base64"));
+    // Cloudflare attaches a string as it is, so Base64 text arrives as a broken image.
+    const { content } = attachments[0];
+    expect(ArrayBuffer.isView(content)).toBe(true);
+    expect(Buffer.from(content).equals(readFileSync("public/email/axiom-logo.png"))).toBe(true);
   });
 
   it("sends one email to every inbox listed in the setting", async () => {

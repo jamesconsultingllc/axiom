@@ -13,7 +13,7 @@ type EmailBinding = {
     html: string;
     text: string;
     attachments: {
-      content: string;
+      content: Uint8Array;
       filename: string;
       type: string;
       disposition: "inline";
@@ -56,8 +56,9 @@ export async function notifyOwner(inquiry: ContactFormValues): Promise<boolean> 
       text,
       attachments: [
         {
-          // The import is a data URL, and the binding takes only its Base64 part.
-          content: logo.slice(logo.indexOf(",") + 1),
+          // The import is a data URL. Send the image bytes: the binding attaches a string as it
+          // is, so Base64 text would arrive as a broken image.
+          content: Uint8Array.from(atob(logo.slice(logo.indexOf(",") + 1)), (c) => c.charCodeAt(0)),
           filename: "axiom-logo.png",
           type: "image/png",
           disposition: "inline",
