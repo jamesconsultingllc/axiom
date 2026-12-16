@@ -13,7 +13,7 @@ import { contactFormSchema, initialContactFormValues } from "@/lib/contact-form"
 
 describe("Contact form phone number", () => {
   it("is a labelled, optional telephone field", () => {
-    render(<ContactForm />);
+    render(<ContactForm siteKey="site-key" />);
     const phone = screen.getByLabelText("Phone (optional)");
     expect(phone).toHaveAttribute("type", "tel");
     expect(phone).toHaveAttribute("autocomplete", "tel");
@@ -23,7 +23,7 @@ describe("Contact form phone number", () => {
   });
 
   it("explains a number that cannot be dialed", () => {
-    const { container } = render(<ContactForm />);
+    const { container } = render(<ContactForm siteKey="site-key" />);
     const phone = screen.getByLabelText("Phone (optional)");
     fireEvent.change(phone, { target: { value: "12345" } });
     fireEvent.submit(container.querySelector("form")!);

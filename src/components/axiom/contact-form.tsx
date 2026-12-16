@@ -10,7 +10,6 @@ import {
   contactFormSchema,
   initialContactFormValues,
   TURNSTILE_ACTION,
-  TURNSTILE_SITE_KEY,
   interestKeys,
   interests,
   MESSAGE_LIMIT,
@@ -43,7 +42,12 @@ declare global {
 
 type FieldErrors = Partial<Record<keyof ContactFormFields, string>>;
 
-export function ContactForm() {
+/**
+ * The contact form.
+ *
+ * @param siteKey - Turnstile's public site key; when empty, the form points to the email link
+ */
+export function ContactForm({ siteKey }: { siteKey: string }) {
   const [values, setValues] = useState<ContactFormFields>(initialContactFormValues);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [token, setToken] = useState("");
@@ -57,13 +61,19 @@ export function ContactForm() {
   const aboutProperty = values.interest !== "" && interests[values.interest].aboutProperty;
 
   useEffect(() => {
+    if (!siteKey) {
+      setWidgetError(
+        "The secure form is temporarily unavailable. Please use the email link instead.",
+      );
+      return;
+    }
     let cancelled = false;
 
     const renderWidget = () => {
       if (cancelled || !containerRef.current || !window.turnstile || widgetIdRef.current) return;
       try {
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
-          sitekey: TURNSTILE_SITE_KEY,
+          sitekey: siteKey,
           action: TURNSTILE_ACTION,
           theme: "light",
           callback: (nextToken) => {
@@ -107,7 +117,7 @@ export function ContactForm() {
         widgetIdRef.current = null;
       }
     };
-  }, []);
+  }, [siteKey]);
 
   function updateField<K extends keyof ContactFormFields>(field: K, value: ContactFormFields[K]) {
     setValues((current) => ({ ...current, [field]: value }));

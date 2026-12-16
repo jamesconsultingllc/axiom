@@ -12,7 +12,18 @@
         "directory": "./.output/public",
         "binding": "ASSETS"
       },
-      "previews": {},
+      "vars": {
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGhjw92czcK8xNf0",
+        "TURNSTILE_HOSTNAMES": "axiom.jamesconsulting.biz",
+        "CONTACT_EMAIL_TO": "contact@axiomdevelop.com"
+      },
+      "previews": {
+        "vars": {
+          "TURNSTILE_SITE_KEY": "0x4AAAAAAGhjw92czcK8xNf0",
+          "TURNSTILE_HOSTNAMES": "*.axiom.jamesconsulting.biz",
+          "CONTACT_EMAIL_TO": "contact@axiomdevelop.com"
+        }
+      },
       "routes": [
         {
           "pattern": "axiom.jamesconsulting.biz",

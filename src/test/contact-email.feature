@@ -24,6 +24,14 @@ Feature: Axiom branded email
     And what they typed stays in the form
     And the log does not contain the visitor's details
 
+  Scenario: Each deployment uses its own security check
+    Given the Turnstile site key and allowed hostnames are Worker settings
+    When a visitor opens the contact form
+    Then the security check uses that deployment's site key
+    And a check solved on any other hostname is refused
+    When the site key is missing
+    Then the form points to the email link
+
   Scenario: The same design carries customer emails
     When an email has no buttons, photo, details or quote
     Then those sections are left out of both versions

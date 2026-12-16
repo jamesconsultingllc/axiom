@@ -42,10 +42,15 @@ The contact form emails each inquiry to the owner and keeps no copy. It does not
 Supabase project that Lovable created. Until all of these are in place, it tells the visitor to
 use the email link instead:
 
-- `TURNSTILE_SECRET` and `TURNSTILE_HOSTNAMES` on the Worker.
+- `TURNSTILE_SITE_KEY` and `TURNSTILE_HOSTNAMES`, set under `vars` in `wrangler.jsonc`. Previews
+  do not inherit them, so they have their own copy under `previews`. Hostnames are separated by
+  commas, and `*.example.com` allows every subdomain.
+- `TURNSTILE_SECRET`, the secret of that same widget. Set it with `wrangler secret put` for the
+  Worker and `wrangler preview secret put` for a preview. Never put it in a file here.
 - A `send_email` binding named `EMAIL` on the Worker, with the sending domain set up in
   Cloudflare Email Service. Limit it with `allowed_destination_addresses`.
-- `CONTACT_EMAIL_FROM`, an address on that domain, and `CONTACT_EMAIL_TO`, the inbox that receives inquiries: `contact@axiomdevelop.com`.
+- `CONTACT_EMAIL_FROM`, an address on that domain, and
+  `CONTACT_EMAIL_TO`, the inbox that receives inquiries. Both belong under `vars` too.
 
 ## Cloudflare Workers: development only
 

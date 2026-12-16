@@ -11,12 +11,22 @@ const siteverifyResultSchema = z.object({
 
 type SubmitContactResult = { ok: true } | { ok: false; error: string };
 
-function expectedHostnames(): Set<string> {
-  return new Set(
-    (process.env["TURNSTILE_HOSTNAMES"] ?? "")
-      .split(",")
-      .map((hostname) => hostname.trim())
-      .filter(Boolean),
+/** The public site key for this deployment's Turnstile widget, or "" when it is not set. */
+export const getTurnstileSiteKey = createServerFn({ method: "GET" }).handler(
+  async () => process.env["TURNSTILE_SITE_KEY"] ?? "",
+);
+
+/** Hostnames from TURNSTILE_HOSTNAMES. "*.example.com" allows its subdomains, for previews. */
+function expectedHostnames(): string[] {
+  return (process.env["TURNSTILE_HOSTNAMES"] ?? "")
+    .split(",")
+    .map((hostname) => hostname.trim())
+    .filter(Boolean);
+}
+
+function isExpectedHostname(hostname: string, expected: string[]): boolean {
+  return expected.some((entry) =>
+    entry.startsWith("*.") ? hostname.endsWith(entry.slice(1)) : hostname === entry,
   );
 }
 
@@ -26,7 +36,7 @@ async function verifyTurnstile(
 ): Promise<"verified" | "rejected" | "unconfigured"> {
   const secret = process.env["TURNSTILE_SECRET"];
   const hostnames = expectedHostnames();
-  if (!secret || hostnames.size === 0) return "unconfigured";
+  if (!secret || hostnames.length === 0) return "unconfigured";
 
   const body = new URLSearchParams({ secret, response: token });
   if (clientIp) body.set("remoteip", clientIp);
@@ -44,7 +54,7 @@ async function verifyTurnstile(
     return result.success &&
       result.action === TURNSTILE_ACTION &&
       result.hostname &&
-      hostnames.has(result.hostname)
+      isExpectedHostname(result.hostname, hostnames)
       ? "verified"
       : "rejected";
   } catch {

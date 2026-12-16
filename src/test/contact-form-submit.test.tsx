@@ -38,8 +38,21 @@ afterEach(() => {
 });
 
 describe("Sending an inquiry", () => {
+  it("shows the security check with the configured site key", () => {
+    const widget = vi.spyOn(window.turnstile!, "render");
+    render(<ContactForm siteKey="site-key" />);
+    expect(widget.mock.calls[0]![1].sitekey).toBe("site-key");
+  });
+
+  it("points to the email link when no site key is configured", () => {
+    const widget = vi.spyOn(window.turnstile!, "render");
+    render(<ContactForm siteKey="" />);
+    expect(widget).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("email link");
+  });
+
   it("moves to the first field that needs attention", () => {
-    render(<ContactForm />);
+    render(<ContactForm siteKey="site-key" />);
     send();
     expect(screen.getByLabelText(/^Name/)).toHaveFocus();
     expect(screen.getByLabelText(/^Area of interest/)).toHaveAccessibleDescription(/choose/i);
@@ -48,7 +61,7 @@ describe("Sending an inquiry", () => {
 
   it("asks for current use only when the inquiry is about a property", async () => {
     submit.mockResolvedValue({ ok: true });
-    render(<ContactForm />);
+    render(<ContactForm siteKey="site-key" />);
     expect(screen.queryByLabelText(/^Current use/)).toBeNull();
     fill();
     type(/^Area of interest/, "capital");
@@ -59,7 +72,7 @@ describe("Sending an inquiry", () => {
 
   it("confirms an inquiry that was received", async () => {
     submit.mockResolvedValue({ ok: true });
-    render(<ContactForm />);
+    render(<ContactForm siteKey="site-key" />);
     fill();
     await act(async () => void send());
     expect(submit.mock.calls[0]![0].data).toMatchObject({
@@ -72,7 +85,7 @@ describe("Sending an inquiry", () => {
 
   it("keeps what was typed when sending fails", async () => {
     submit.mockResolvedValue({ ok: false, error: "Please use the email link instead." });
-    render(<ContactForm />);
+    render(<ContactForm siteKey="site-key" />);
     fill();
     await act(async () => void send());
     expect(screen.getByRole("alert")).toHaveTextContent("email link");

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({
+    handler: (run: () => unknown) => run,
     inputValidator: (validate: (data: unknown) => unknown) => ({
       handler:
         (run: (context: { data: unknown }) => unknown) =>
@@ -12,7 +13,7 @@ vi.mock("@tanstack/react-start", () => ({
 }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => "203.0.113.1" }));
 
-import { submitContact } from "@/lib/contact-form.functions";
+import { getTurnstileSiteKey, submitContact } from "@/lib/contact-form.functions";
 
 const data = {
   name: "Jordan Lee",
@@ -92,6 +93,27 @@ describe("Submitting the contact form", () => {
     delete worker.__env__;
     expect(await submitContact({ data })).toMatchObject({ ok: false });
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("reads the public site key from the Worker settings", async () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
+    expect(await getTurnstileSiteKey()).toBe("site-key");
+    vi.stubEnv("TURNSTILE_SITE_KEY", undefined);
+    expect(await getTurnstileSiteKey()).toBe("");
+  });
+
+  it.each([
+    ["branch.axiom.example.com", true],
+    ["axiom.example.com", false],
+    ["axiom.example.com.evil.test", false],
+    ["notaxiom.example.com", false],
+  ])("with a preview wildcard, a check solved on %s is accepted: %s", async (hostname, ok) => {
+    vi.stubEnv("TURNSTILE_HOSTNAMES", "*.axiom.example.com");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ success: true, action: "contact", hostname })),
+    );
+    expect(await submitContact({ data })).toMatchObject({ ok });
   });
 
   it("does not email an inquiry that was not verified", async () => {

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Mail, Phone } from "lucide-react";
 import { ContactForm } from "@/components/axiom/contact-form";
 import { LinkedInLink, PageTop, ProfileLink, Site, pageHead } from "@/components/axiom/site";
+import { getTurnstileSiteKey } from "@/lib/contact-form.functions";
 import { approved, contactEmail, contactEmailHref } from "@/lib/contact";
 import { phoneHref } from "@/lib/phone";
 export const Route = createFileRoute("/contact")({
@@ -11,9 +12,12 @@ export const Route = createFileRoute("/contact")({
       "Connect with Axiom",
       "Discuss development opportunities and partnerships with Axiom Development Partners in Atlanta, Georgia.",
     ),
+  // Without a key the page still works and the form points to the email link.
+  loader: async () => ({ siteKey: await getTurnstileSiteKey().catch(() => "") }),
   component: Contact,
 });
 function Contact() {
+  const { siteKey } = Route.useLoaderData();
   return (
     <Site invitation={false}>
       <PageTop
@@ -52,7 +56,7 @@ function Contact() {
             strategic partnership with Axiom, we welcome a thoughtful introduction. Share a little
             about your interest, and we can determine whether a conversation makes sense.
           </p>
-          <ContactForm />
+          <ContactForm siteKey={siteKey} />
         </div>
       </section>
     </Site>

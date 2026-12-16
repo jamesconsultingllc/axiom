@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { phoneHref } from "@/lib/phone";
 
-export const TURNSTILE_SITE_KEY = "0x4AAAAAAGyDxi6A03C8pZpD";
 export const TURNSTILE_ACTION = "contact";
 
 /** The areas of interest a visitor can choose. */
