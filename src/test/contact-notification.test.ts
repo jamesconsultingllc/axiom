@@ -38,10 +38,18 @@ describe("Website inquiry notification", () => {
     }
   });
 
-  it("shows the logo and no building photo", () => {
+  it("identifies a potential capital partnership inquiry", () => {
+    const { subject, html, text } = buildContactNotification({ ...inquiry, interest: "capital" });
+    expect(subject).toBe("Potential Capital Partnership Inquiry from Jordan Lee");
+    expect(doc(html).body.textContent).toContain("Potential Capital Partnership Inquiry");
+    expect(text).toContain("POTENTIAL CAPITAL PARTNERSHIP INQUIRY");
+    expect(text).toContain("Area of interest: Potential Capital Partner");
+  });
+
+  it("shows the logo sent inside the email and no building photo", () => {
     const body = doc(buildContactNotification(inquiry).html).body;
-    expect([...body.querySelectorAll("img")].map((image) => image.src.split("/").pop())).toEqual([
-      "axiom-logo.png",
+    expect([...body.querySelectorAll("img")].map((image) => image.getAttribute("src"))).toEqual([
+      "cid:axiom-logo",
     ]);
     expect(body.textContent).not.toContain("Architectural concept");
   });

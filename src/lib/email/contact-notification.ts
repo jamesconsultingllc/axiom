@@ -47,7 +47,7 @@ function replyHref(name: string, email: string, message: string): string {
  * Build the email that tells the owner about a contact form inquiry.
  *
  * @param inquiry - The validated form values, exactly as the visitor typed them
- * @returns The subject, both versions of the body and the visitor's address for Reply-To
+ * @returns The subject, both versions of the body (the HTML needs the logo attached) and the visitor's address for Reply-To
  */
 export function buildContactNotification(inquiry: ContactFormValues) {
   const name = singleLine(inquiry.name);
@@ -60,14 +60,19 @@ export function buildContactNotification(inquiry: ContactFormValues) {
   const interest = interests[inquiry.interest].label;
   const reply = replyHref(name, email, message);
   const call = phoneHref(phone);
+  const title =
+    inquiry.interest === "capital"
+      ? "Potential Capital Partnership Inquiry"
+      : "New website inquiry";
 
   return {
-    subject: `New website inquiry from ${name}`,
+    subject: `${title} from ${name}`,
     replyTo: email,
     ...renderEmail({
       audience: "internal",
+      attachedLogo: true,
       preheader: `${interest}: ${singleLine(message).slice(0, 120)}`,
-      label: "New website inquiry",
+      label: title,
       heading: `${name} ${openings[inquiry.interest]}`,
       blocks: [
         {

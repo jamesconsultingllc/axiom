@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-start", () => ({
@@ -70,6 +71,20 @@ describe("Submitting the contact form", () => {
       data.message,
     ])
       expect(send.mock.calls[0]![0].text).toContain(value);
+  });
+
+  it("sends the logo inside the email", async () => {
+    await submitContact({ data });
+    const { html, attachments } = send.mock.calls[0]![0];
+    expect(attachments).toEqual([
+      expect.objectContaining({
+        disposition: "inline",
+        type: "image/png",
+        filename: "axiom-logo.png",
+      }),
+    ]);
+    expect(html).toContain(`src="cid:${attachments[0].contentId}"`);
+    expect(attachments[0].content).toBe(readFileSync("public/email/axiom-logo.png", "base64"));
   });
 
   it("sends one email to every inbox listed in the setting", async () => {

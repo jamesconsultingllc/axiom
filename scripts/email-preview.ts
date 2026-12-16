@@ -6,14 +6,16 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildContactNotification } from "../src/lib/email/contact-notification";
-import { renderEmail } from "../src/lib/email/template";
+import { EMAIL_ASSET_ORIGIN, LOGO_CONTENT_ID, renderEmail } from "../src/lib/email/template";
 
 const output = process.argv[2];
 if (!output) throw new Error("Usage: bun scripts/email-preview.ts <output folder>");
 if (!existsSync(output)) mkdirSync(output, { recursive: true });
 
 const save = (name: string, { html, text }: { html: string; text: string }) => {
-  writeFileSync(join(output, `${name}.html`), html);
+  // A browser cannot open an attached image, so previews use the hosted copy.
+  const hostedLogo = `${EMAIL_ASSET_ORIGIN}/email/axiom-logo.png`;
+  writeFileSync(join(output, `${name}.html`), html.replace(`cid:${LOGO_CONTENT_ID}`, hostedLogo));
   writeFileSync(join(output, `${name}.txt`), text);
 };
 
@@ -30,6 +32,7 @@ const inquiry = {
 };
 
 save("internal-inquiry", buildContactNotification(inquiry));
+save("internal-inquiry-capital", buildContactNotification({ ...inquiry, interest: "capital" }));
 save(
   "internal-inquiry-long",
   buildContactNotification({

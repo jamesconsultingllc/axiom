@@ -7,7 +7,7 @@ export const TURNSTILE_ACTION = "contact";
 export const interests = {
   owner: { label: "Property owner", aboutProperty: true },
   broker: { label: "Broker", aboutProperty: true },
-  capital: { label: "Capital partner", aboutProperty: false },
+  capital: { label: "Potential Capital Partner", aboutProperty: false },
   community: { label: "Public/community partner", aboutProperty: false },
   other: { label: "Other", aboutProperty: false },
 } as const;

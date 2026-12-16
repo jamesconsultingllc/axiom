@@ -1,5 +1,7 @@
 import type { ContactFormValues } from "@/lib/contact-form";
+import logo from "../../../public/email/axiom-logo.png?inline";
 import { buildContactNotification } from "./contact-notification";
+import { LOGO_CONTENT_ID } from "./template";
 
 /** The part of Cloudflare Email Service's Worker binding used here. */
 type EmailBinding = {
@@ -10,6 +12,13 @@ type EmailBinding = {
     subject: string;
     html: string;
     text: string;
+    attachments: {
+      content: string;
+      filename: string;
+      type: string;
+      disposition: "inline";
+      contentId: string;
+    }[];
   }): Promise<unknown>;
 };
 
@@ -45,6 +54,16 @@ export async function notifyOwner(inquiry: ContactFormValues): Promise<boolean> 
       subject,
       html,
       text,
+      attachments: [
+        {
+          // The import is a data URL, and the binding takes only its Base64 part.
+          content: logo.slice(logo.indexOf(",") + 1),
+          filename: "axiom-logo.png",
+          type: "image/png",
+          disposition: "inline",
+          contentId: LOGO_CONTENT_ID,
+        },
+      ],
     });
     return true;
   } catch (error) {
