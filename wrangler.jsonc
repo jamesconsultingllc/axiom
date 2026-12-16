@@ -1,18 +1,25 @@
 {
-  "name": "axiom-1498609891",
+  "name": "axiom-1498638670",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "env": {
     "dev": {
+      "main": "./.output/server/index.mjs",
+      "compatibility_flags": [
+        "nodejs_compat"
+      ],
       "assets": {
-        "directory": "./public"
+        "directory": "./.output/public",
+        "binding": "ASSETS"
       },
-      "previews": {}
-    },
-    "prod": {
-      "assets": {
-        "directory": "./public"
-      }
+      "previews": {},
+      "routes": [
+        {
+          "pattern": "axiom.jamesconsulting.biz",
+          "custom_domain": true,
+          "previews_enabled": true
+        }
+      ]
     }
   }
 }

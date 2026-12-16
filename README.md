@@ -1,102 +1,88 @@
-# Client hosting template
+# Axiom Development Partners
 
-Choose **Cloudflare Workers** for two Workers, native GitHub integration and branch previews, or **Azure Static Web Apps** for one app with production, development and pull request environments. Neither host runs by default.
-
-The starter serves `public/index.html` with no build step. Replace it with your site. Only put files intended for visitors in `public`. Never put credentials there. If your project builds to another directory, adapt its build and publish paths before deploying.
-
-## Start a new or existing repository
-
-1. **New project:** On GitHub, choose **Use this template**, then **Create a new repository**. Copy the default branch only. Clone the new repository, not the template.
-2. **Existing project:** Keep the repository and its history. On the setup branch described below, copy `hosting/` from this template, merge the relevant `.gitignore` rules and contributor instructions, and keep your README and site. Copy the starter only if you need it. Review any existing hosting before proceeding.
-3. In the destination clone, use Git, Node.js 22.19 or newer with npm, and the [GitHub CLI](https://cli.github.com/). Run `gh auth login` if needed. Confirm `gh repo view` and `git remote get-url origin` identify the same client repository.
+This TanStack Start app uses Cloudflare Workers Builds for development.
+The [Lovable editor](https://lovable.dev/projects/899c6971-4445-406e-b948-7217321531da)
+syncs with `loveable`. Keep that branch and its history intact.
 
 ## Use Gitflow
 
-Start with `main` as the production branch. If `develop` does not exist, create it once from `main`:
+Branch features from `develop` and send pull requests back to `develop`.
+For Lovable updates, merge `origin/loveable` into a feature branch and use a
+merge commit for the PR to preserve the shared history. Do not squash, rebase
+or delete `loveable`. Production releases from `main` are not configured here.
+
+## Run the site
+
+Use Node.js 22.19 or later and Bun with the committed lockfile. The
+`.node-version` file pins Cloudflare builds to Node.js 22, the version this
+site is verified on:
 
 ```sh
-git switch main
-git pull --ff-only
-git switch -c develop
-git push -u origin develop
+bun install --frozen-lockfile
+bun run dev
 ```
 
-If `develop` already exists, switch to it and run `git pull --ff-only`. Start setup with `git switch -c feature/hosting`. Run **one** provider's setup command below, review the generated files and include them in your first pull request (PR).
+For media in the Vite development server, set `LOVABLE_PREVIEW_HOST` to
+`id-preview--899c6971-4445-406e-b948-7217321531da.lovable.app`. Worker builds
+download the three public media files, verify their SHA-256 digests in
+`hosting/assets.cjs` and serve them locally. Review both the asset pointer
+and digest when replacing a file. An unavailable or changed file stops the build.
 
-- **Features and bug fixes:** Branch `feature/*` or `bugfix/*` from `develop`. Open a PR back to `develop`, never directly to `main`.
-- **Releases:** Branch `release/x.y.z` from `develop`. Stabilize it, merge by PR into `main`, tag the release, then merge the release changes back into `develop` by PR.
-- **Hotfixes:** Branch `hotfix/x.y.z` from `main`. Merge by PR into `main`, tag the fix and merge it back into `develop` by PR.
+## Cloudflare Workers: development only
 
-Protect `main` and `develop` with required reviews and checks. Prefer merge commits for releases and back-merges to preserve shared history.
-
-## Option 1: Cloudflare Workers
-
-Cloudflare Workers Builds watches GitHub directly. **No GitHub Actions workflow or Cloudflare secrets in GitHub are needed.**
-
-### Generate and verify locally
-
-Run these commands in the destination repository root on `feature/hosting`. They do not deploy. Keep `--config wrangler.jsonc` in each command so Wrangler uses the file you reviewed instead of a framework's generated configuration.
+`axiom-1498638670-dev` serves `axiom.jamesconsulting.biz` in James Consulting LLC.
+The reviewed `wrangler.jsonc` points to Nitro's server and public build outputs.
+Never deploy the raw `public` directory or use an unqualified deploy command.
 
 ```sh
-node hosting/setup.cjs cloudflare
+bun run test
+node --test hosting/setup.test.cjs
+bun run build
 npx --yes wrangler@4.173.1 deploy --config wrangler.jsonc --env dev --dry-run
-npx --yes wrangler@4.173.1 deploy --config wrangler.jsonc --env prod --dry-run
 ```
 
-Setup writes `wrangler.jsonc` using the normalized repository name and numeric GitHub repository ID. For example, `my-site-12345-dev` and `my-site-12345-prod` are separate Workers, not versions of one Worker. Review the printed names. Do not copy another project's configuration or run a bare `wrangler deploy`.
+For local verification, run `npx --yes wrangler@4.173.1 dev --local --config wrangler.jsonc --env dev`.
+Check the home page, deep links, logo, architecture image and company profile.
 
-### Create both Workers once
+### First publication
 
-Merge setup into `develop` and ship it through a release PR to `main`. Use the same reviewed `public/` and generated `wrangler.jsonc` on both branches for this first deployment. Before connecting Builds, run:
+Use a clean checkout at the freshly fetched `origin/develop` after review.
+Run `npx --yes wrangler@4.173.1 login` and `npx --yes wrangler@4.173.1 whoami`.
+Confirm the account and set `CLOUDFLARE_ACCOUNT_ID` in this shell only to the
+James Consulting LLC account ID. Confirm the Worker and hostname are unused
+and the account has a workers.dev subdomain. Do not replace existing resources.
 
-```sh
-git fetch origin
-git switch main
-git pull --ff-only
-npx --yes wrangler@4.173.1 login
-npx --yes wrangler@4.173.1 whoami
-```
+Only after approval, run `node hosting/setup.cjs cloudflare --provision dev`.
+This rebuilds the site and publishes it publicly, including the custom domain,
+DNS and certificate. Do not run the template's two-Worker provisioning command.
 
-Confirm the destination Cloudflare account, enable its `workers.dev` subdomain and verify both names are unused. If you have multiple accounts, set `CLOUDFLARE_ACCOUNT_ID` in your shell to the intended account ID. Use credentials authorized to edit Workers Scripts in that account.
+### Connect Workers Builds
 
-**Live operation:** The following command publishes the current static site publicly. It deploys dev first, then prod. It refuses local changes or a mismatch with either fetched branch. Wrangler creates missing Workers and **updates existing ones**. If prod fails, dev may already be live.
+Authorize the [Cloudflare Workers and Pages GitHub App](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
+for `jamesconsultingllc/axiom` without removing other repository grants.
+In the dev Worker's **Settings > Builds**, connect the repository root using
+a dedicated build token. Set the live branch to `develop` and enable preview
+builds. No GitHub Actions workflow or GitHub deployment credentials are needed.
 
-```sh
-node hosting/setup.cjs cloudflare --provision
-```
+Replace the dashboard defaults, an empty build command and bare
+`npx wrangler deploy` and `npx wrangler preview`. This Worker's configuration
+lives under `env.dev`, so the defaults have nothing to build or deploy.
 
-### Connect both Workers to GitHub
+- Build: `bun install --frozen-lockfile && bun run build`
+- Deploy: `npx wrangler@4.173.1 deploy --config wrangler.jsonc --env dev`
+- Preview: `npx wrangler@4.173.1 preview --config wrangler.jsonc --env dev`
 
-Authorize the [Cloudflare Workers and Pages GitHub App](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/) for the destination repository. In **Workers & Pages**, open each Worker and choose **Settings**, **Builds**, then **Connect**. Select the same repository, use its root, leave the build command blank and let Cloudflare create a build token for this project.
+Use a feature PR to verify that Cloudflare posts a separate preview URL and
+the live domain remains unchanged.
 
-Set these values in each Worker's build configuration and **Branch control**. In Cloudflare, *production branch* means the live branch of that particular Worker.
+Each Preview is named after its branch, so `feature/contact-email` is served at
+`feature-contact-email.axiom.jamesconsulting.biz`. The dev domain's route sets
+`previews_enabled` in `wrangler.jsonc` for this; it takes effect on the next
+`deploy`. The workers.dev address
+`feature-contact-email-axiom-1498638670-dev.james-consulting-llc.workers.dev`
+keeps working. Cloudflare creates the wildcard DNS record and certificate when
+the first Preview is created, and the certificate can take a few minutes.
 
-| Worker suffix | Production branch | Enable Preview Builds |
-| --- | --- | --- |
-| `-prod` | `main` | No |
-| `-dev` | `develop` | Yes |
-
-- **Production deploy command:** `npx wrangler@4.173.1 deploy --config wrangler.jsonc --env prod`
-- **Development deploy command:** `npx wrangler@4.173.1 deploy --config wrangler.jsonc --env dev`
-- **Development preview command:** `npx wrangler@4.173.1 preview --config wrangler.jsonc --env dev`
-
-These settings live in [Workers Builds, not Wrangler](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). For the Builds API, the branch is `git_repository.branch`, the deploy command is `production_settings.deploy_command`, and only dev needs `previews_enabled: true` and `previews_base_config.deploy_command` set to the preview command.
-
-Push a feature branch and open a PR to `develop`. Cloudflare posts a preview link for the branch on the PR. Further pushes update it without replacing either live site. Dev previews run on **all** other branches, including `main`. They are branch-based, not one per PR. Check **Previews** in Cloudflare to manage or remove old previews. Treat preview URLs as public unless you configure access controls.
-
-After setup, merging to `develop` updates the dev Worker. Releasing to `main` updates prod. Connect any production domain only to the prod Worker. Do not add a second deployment pipeline.
-
-## Option 2: Azure Static Web Apps
-
-1. Create a **new** Static Web App in the intended Azure subscription. Select **Other** as the deployment source and use deployment token authorization. Do not let the portal add a second workflow.
-2. In Azure, use **Manage deployment token**. In the destination repository's **Settings**, **Secrets and variables**, **Actions**, save it as `AZURE_STATIC_WEB_APPS_API_TOKEN`. Never commit it. Restrict write access to trusted collaborators; this token can deploy to the entire app. Use GitHub environment secrets with required reviewers instead of repository secrets when approval is needed.
-3. Run `node hosting/setup.cjs azure` on `feature/hosting`. This copies the inactive `hosting/azure.yml` to `.github/workflows/azure-static-web-apps.yml`. Review it before pushing. No Wrangler configuration is created.
-4. Merge through Gitflow. A push to `main` publishes production. A push to `develop` updates a stable [branch preview environment](https://learn.microsoft.com/azure/static-web-apps/branch-environments). Allow enough staging slots for development plus concurrent PRs.
-
-Same-repository PRs targeting `develop` or `main` upload an isolated preview on open, update or reopen. Find the URL in the Actions run's deployment link. Closing or merging the PR requests cleanup. Fork and Dependabot PRs do not receive deployments. The workflow publishes `public/` without running project build scripts.
-
-## Verify or change hosting
-
-Run `node --test hosting/setup.test.cjs` to check setup locally without cloud credentials. After connecting a host, verify that a feature PR shows the changed page at a preview URL while the live sites stay unchanged. Check development after merge and production after release.
-
-Setup refuses templates, forks, root Wrangler configuration files and recognized deployment workflows. It cannot detect all external integrations. Before changing hosts, disconnect the old integration, retire its credentials and review removal of its configuration in a PR. Do not enable both providers.
+Preview URLs are public by default. Only workers.dev previews get an
+`X-Robots-Tag: noindex` header automatically; protect the custom-domain ones
+with Cloudflare Access or a header if they should stay out of search results.
