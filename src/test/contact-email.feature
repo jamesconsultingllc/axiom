@@ -7,6 +7,16 @@ Feature: Axiom branded email
     And every inbox listed in the recipient setting receives it
     And "Reply by email" opens a message that greets the visitor and quotes their message
 
+  Scenario: A potential capital partner introduces themselves
+    When a visitor chooses "Potential Capital Partner" as the area of interest
+    Then the form asks for the same basic contact details
+    And the email is identified as a "Potential Capital Partnership Inquiry"
+
+  Scenario: The logo does not depend on linked images
+    Given the owner's mail app blocks linked images
+    When the owner opens an inquiry notification
+    Then the logo comes from the email itself
+
   Scenario: Visitor text cannot change the email
     When a visitor types HTML, line breaks or control characters into any field
     Then the email shows what they typed as text

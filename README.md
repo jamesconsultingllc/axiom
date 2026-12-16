@@ -35,7 +35,10 @@ and digest when replacing a file. An unavailable or changed file stops the build
 `bun scripts/email-preview.ts <output folder>` writes samples and the fill-in version
 without sending anything.
 
-Images load from `https://axiom.jamesconsulting.biz/email/`. Sent emails keep using those
+The inquiry notification carries its logo as an inline attachment, because many mail apps block
+linked images. An email rendered with `attachedLogo` must be sent with that attachment.
+
+Other images load from `https://axiom.jamesconsulting.biz/email/`. Sent emails keep using those
 addresses, so add a new file name instead of replacing or removing an image.
 
 The contact form emails each inquiry to the owner and keeps no copy. It does not use the

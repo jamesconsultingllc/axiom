@@ -59,6 +59,11 @@ describe("Sending an inquiry", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("offers Potential Capital Partner as an area of interest", () => {
+    render(<ContactForm siteKey="site-key" />);
+    expect(screen.getByRole("option", { name: "Potential Capital Partner" })).toBeInTheDocument();
+  });
+
   it("asks for current use only when the inquiry is about a property", async () => {
     submit.mockResolvedValue({ ok: true });
     render(<ContactForm siteKey="site-key" />);

@@ -3,6 +3,9 @@ import { contactEmail } from "@/lib/contact";
 /** Public site that serves /email/*. Sent emails keep using this address, so it must stay live. */
 export const EMAIL_ASSET_ORIGIN = "https://axiom.jamesconsulting.biz";
 
+/** The logo's Content-ID, for an email that carries the logo as an inline attachment. */
+export const LOGO_CONTENT_ID = "axiom-logo";
+
 /** Text, or a mix of text and links. Links must start with https:, mailto: or tel:. */
 export type RichText = string | (string | { text: string; href: string })[];
 
@@ -18,6 +21,8 @@ export type EmailBlock =
 export type EmailContent = {
   /** "customer" is the full Friendly design; "internal" is the compact version for the team. */
   audience: "customer" | "internal";
+  /** Use the attached logo (LOGO_CONTENT_ID), which shows even when linked images are blocked. */
+  attachedLogo?: boolean;
   /** The summary that inboxes show beside the subject. */
   preheader: string;
   label?: string;
@@ -212,13 +217,16 @@ function blockText(block: EmailBlock): string {
  * @throws {Error} When a link does not start with https://, mailto: or tel:
  */
 export function renderEmail(content: EmailContent): { html: string; text: string } {
-  const { audience, preheader, label, heading, blocks, photo, footer = {} } = content;
+  const { audience, attachedLogo, preheader, label, heading, blocks, photo, footer = {} } = content;
   const customer = audience === "customer";
   const logoWidth = customer ? 200 : 132;
   const logoHeight = Math.round((logoWidth * 848) / 1162);
   const gap = customer ? 28 : 22;
 
-  const logo = `<img src="${EMAIL_ASSET_ORIGIN}/email/axiom-logo.png" width="${logoWidth}" height="${logoHeight}" alt="${company}" style="display:block;margin:0 auto;border:0;width:${logoWidth}px;max-width:100%;height:auto;font:600 22px/30px ${serif};color:${color.navy};">`;
+  const logoSrc = attachedLogo
+    ? `cid:${LOGO_CONTENT_ID}`
+    : `${EMAIL_ASSET_ORIGIN}/email/axiom-logo.png`;
+  const logo = `<img src="${logoSrc}" width="${logoWidth}" height="${logoHeight}" alt="${company}" style="display:block;margin:0 auto;border:0;width:${logoWidth}px;max-width:100%;height:auto;font:600 22px/30px ${serif};color:${color.navy};">`;
   const labelHtml = label
     ? `<div style="padding-bottom:10px;font:700 12px/18px ${sans};letter-spacing:1.5px;text-transform:uppercase;color:${color.goldText};">${escapeHtml(label)}</div>`
     : "";
