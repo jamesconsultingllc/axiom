@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Website architecture
+- Public pages use individual TanStack content routes and the shared Axiom Site shell; this keeps navigation and page metadata consistent.
+- Store served media as asset pointers, with a real small favicon in public; this keeps binary files out of the repository.
+- Keep brand styling in the global semantic design system; this preserves a coherent editorial presentation across pages.
