@@ -103,9 +103,14 @@ export function Site({ children }: { children: ReactNode }) {
       </section>
       <footer className="footer wrap">
         <span>© {new Date().getFullYear()} Axiom Development Partners, LLC</span>
-        <div className="footer-links">
+        <div className="footer-links items-center">
           <span>Atlanta, Georgia</span>
-          <a href={profile.url} target="_blank" rel="noreferrer">
+          <a
+            className="inline-flex min-h-11 min-w-11 items-center"
+            href={profile.url}
+            target="_blank"
+            rel="noreferrer"
+          >
             Company profile ↗
           </a>
         </div>

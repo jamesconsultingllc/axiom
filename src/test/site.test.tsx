@@ -70,6 +70,19 @@ describe("Axiom site navigation", () => {
     }
   });
 
+  it("keeps the missing-page action at least 44px tall", async () => {
+    await renderSite("/not-a-page");
+    const action = await screen.findByRole("link", { name: "Go home" });
+    const heights = action.className.split(" ").filter((name) => /^h-\d+$/.test(name));
+    expect(heights).toEqual(["h-11"]);
+  });
+
+  it("gives the footer profile link a 44px touch target", async () => {
+    await renderSite("/");
+    const link = await screen.findByRole("link", { name: /Company profile/ });
+    expect(link).toHaveClass("inline-flex", "items-center", "min-h-11", "min-w-11");
+  });
+
   it("opens the mobile links after the toggle and returns focus on Escape", async () => {
     await renderSite("/");
     const toggle = await screen.findByRole("button", { name: "Open menu" });

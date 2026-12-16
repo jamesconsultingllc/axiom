@@ -18,6 +18,12 @@ Feature: Select one host for a new or existing GitHub client repository
     And the dev Worker supports isolated native branch previews
     And no GitHub Actions workflow is installed
 
+  Scenario: Touch targets and the mobile hero
+    When I use a phone as narrow as 320 pixels
+    Then the footer company profile link is at least 44 by 44 pixels
+    And the missing-page and error-page actions are at least 44 pixels tall
+    And the hero grows with its content so the calls to action stay clear of the image caption
+
   Scenario: First deployment is explicit
     Given main and develop have the same reviewed site and generated configuration
     When I explicitly provision Cloudflare
