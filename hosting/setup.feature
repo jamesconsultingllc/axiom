@@ -7,6 +7,11 @@ Feature: Select one host for a new or existing GitHub client repository
     And the logo, architecture photo and company profile are served with the site
     And keyboard visitors can skip navigation or tab through the opened mobile navigation
 
+  Scenario: Axiom browser and home-screen icons
+    When I open any Axiom content page
+    Then its head links the supplied scalable icon, browser fallbacks and Apple touch icon
+    And the linked manifest provides regular and maskable home-screen icons
+
   Scenario: Cloudflare Workers Builds
     When I select Cloudflare in a client repository
     Then the project has repository-specific dev and prod Worker environments

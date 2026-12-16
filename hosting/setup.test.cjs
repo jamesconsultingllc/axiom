@@ -225,3 +225,14 @@ test("media packaging stops if the Lovable project is unavailable", async (t) =>
   );
   assert.equal(existsSync(join(dir, "__l5e")), false);
 });
+
+test("the install manifest points to real PNGs of the advertised sizes", () => {
+  const publicDir = join(__dirname, "..", "public");
+  const manifest = JSON.parse(readFileSync(join(publicDir, "site.webmanifest")));
+  assert.ok(manifest.icons.some((icon) => icon.purpose === "maskable"));
+  for (const icon of manifest.icons) {
+    const png = readFileSync(join(publicDir, icon.src));
+    assert.equal(png.toString("ascii", 1, 4), "PNG");
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, icon.sizes);
+  }
+});

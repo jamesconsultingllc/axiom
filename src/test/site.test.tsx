@@ -16,6 +16,27 @@ async function renderSite(path: string) {
 }
 
 describe("Axiom site navigation", () => {
+  it("links the Axiom browser icons and install manifest on a deep link", async () => {
+    await renderSite("/about");
+    const icons = document.head.querySelectorAll<HTMLLinkElement>('link[rel="icon"]');
+    expect(Array.from(icons, (icon) => icon.getAttribute("href"))).toEqual(
+      expect.arrayContaining([
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-32x32.png",
+        "/favicon-16x16.png",
+      ]),
+    );
+    expect(document.head.querySelector('link[rel="apple-touch-icon"]')).toHaveAttribute(
+      "href",
+      "/apple-touch-icon.png",
+    );
+    expect(document.head.querySelector('link[rel="manifest"]')).toHaveAttribute(
+      "href",
+      "/site.webmanifest",
+    );
+  });
+
   it("gives a missing page a single descriptive title", async () => {
     await renderSite("/not-a-page");
     expect(await screen.findByRole("main")).toHaveTextContent("Page not found");
