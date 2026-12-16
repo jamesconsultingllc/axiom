@@ -6,3 +6,7 @@
 - [ ] Add and validate the contact form with the existing Cloudflare Turnstile widget.
 - [ ] Store contact inquiries securely and send them through Cloudflare Email Service.
 - [ ] Verify successful Turnstile submission and single-use token replay rejection.
+- [x] Apply the 16 December 2026 website direction to the five pages and add a privacy policy.
+- [ ] Add Daryl's approved phone, LinkedIn, portrait, EME website and company profile in `src/lib/contact.ts`.
+- [ ] Have counsel review the privacy policy and capital-facing wording.
+- [ ] Serve the site from axiomdevelop.com, then update `siteOrigin` in `src/lib/contact.ts`.

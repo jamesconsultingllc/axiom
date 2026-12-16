@@ -1,18 +1,13 @@
-import type { ContactFormValues } from "@/lib/contact-form";
+import { interests, type ContactFormValues, type Interest } from "@/lib/contact-form";
 import { phoneHref } from "@/lib/phone";
 import { renderEmail } from "./template";
 
-const interests: Record<ContactFormValues["interest"], { label: string; action: string }> = {
-  property: { label: "A property opportunity", action: "wants to talk about a property." },
-  partnership: {
-    label: "A development partnership",
-    action: "wants to talk about a development partnership.",
-  },
-  capital: {
-    label: "A capital partnership",
-    action: "wants to talk about a capital partnership.",
-  },
-  general: { label: "A general inquiry", action: "sent a general inquiry." },
+const openings: Record<Interest, string> = {
+  owner: "wants to talk about a property they own.",
+  broker: "wants to talk about a property as a broker.",
+  capital: "wants to talk about a capital partnership.",
+  community: "wants to talk about a public or community partnership.",
+  other: "sent a general inquiry.",
 };
 
 // Some mail apps, Outlook on Windows among them, drop or cut a longer mailto link.
@@ -60,7 +55,9 @@ export function buildContactNotification(inquiry: ContactFormValues) {
   const phone = singleLine(inquiry.phone);
   const organization = singleLine(inquiry.organization);
   const message = wellFormed(inquiry.message).replace(/\r\n?/g, "\n").trim();
-  const interest = interests[inquiry.interest];
+  const property = singleLine(inquiry.property);
+  const currentUse = singleLine(inquiry.currentUse);
+  const interest = interests[inquiry.interest].label;
   const reply = replyHref(name, email, message);
   const call = phoneHref(phone);
 
@@ -69,9 +66,9 @@ export function buildContactNotification(inquiry: ContactFormValues) {
     replyTo: email,
     ...renderEmail({
       audience: "internal",
-      preheader: `${interest.label}: ${singleLine(message).slice(0, 120)}`,
+      preheader: `${interest}: ${singleLine(message).slice(0, 120)}`,
       label: "New website inquiry",
-      heading: `${name} ${interest.action}`,
+      heading: `${name} ${openings[inquiry.interest]}`,
       blocks: [
         {
           type: "details",
@@ -79,7 +76,9 @@ export function buildContactNotification(inquiry: ContactFormValues) {
             { label: "Email", value: email, href: reply },
             ...(phone ? [{ label: "Phone", value: phone, ...(call ? { href: call } : {}) }] : []),
             ...(organization ? [{ label: "Organization", value: organization }] : []),
-            { label: "Interested in", value: interest.label },
+            { label: "Area of interest", value: interest },
+            ...(property ? [{ label: "Property or market", value: property }] : []),
+            ...(currentUse ? [{ label: "Current use", value: currentUse }] : []),
           ],
         },
         { type: "quote", title: "Their message", text: message },

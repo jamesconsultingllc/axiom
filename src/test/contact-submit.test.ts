@@ -22,8 +22,10 @@ const data = {
   name: "Jordan Lee",
   email: "jordan@example.com",
   phone: "(404) 555-0142",
-  organization: "",
-  interest: "property" as const,
+  organization: "Individual",
+  interest: "owner" as const,
+  property: "West End, Atlanta",
+  currentUse: "Vacant retail",
   message: "I would like to discuss a property opportunity.",
   turnstileToken: "token",
 };
@@ -55,7 +57,13 @@ describe("Submitting the contact form", () => {
   it("stores the inquiry with its phone number and notifies the owner", async () => {
     expect(await submitContact({ data })).toEqual({ ok: true });
     expect(insert).toHaveBeenCalledWith(
-      expect.objectContaining({ phone: "(404) 555-0142", organization: null }),
+      expect.objectContaining({
+        phone: "(404) 555-0142",
+        organization: "Individual",
+        interest: "property",
+        message:
+          "Area of interest: Property owner\nProperty or market: West End, Atlanta\nCurrent use: Vacant retail\n\nI would like to discuss a property opportunity.",
+      }),
     );
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({

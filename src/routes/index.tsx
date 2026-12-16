@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin, Building2, Layers3, LandPlot } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Site, pageHead } from "@/components/axiom/site";
+import { EmeName, Site, pageHead } from "@/components/axiom/site";
 import architecture from "@/assets/neighborhood-architecture.jpg.asset.json";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
+      "/",
       "Where vision takes form",
-      "Axiom Development Partners transforms underused properties into lasting community assets through disciplined development in Metro Atlanta.",
+      "Axiom Development Partners evaluates real estate opportunities through disciplined feasibility analysis, strategic partnerships and practical construction insight.",
     ),
   component: Index,
 });
@@ -28,21 +29,20 @@ function Index() {
             takes <em>form.</em>
           </h1>
           <p className="hero-copy">
-            Reimagining underused places.
-            <br />
-            Creating enduring value for communities.
-            <br />
-            Real estate development, grounded in purpose.
+            Axiom Development Partners evaluates real estate opportunities through disciplined
+            feasibility analysis, strategic partnerships and practical construction insight. We
+            focus on what a property can become—and the economic fundamentals required to bring that
+            potential to life.
           </p>
           <div className="hero-actions">
             <Button variant="gold" asChild>
-              <Link to="/approach">
-                Discover our approach <ArrowUpRight />
+              <Link to="/contact">
+                Discuss an Opportunity <ArrowUpRight />
               </Link>
             </Button>
             <Button variant="heroLink" asChild>
-              <Link to="/opportunities">
-                Partner with Axiom <ArrowUpRight />
+              <Link to="/approach">
+                Our Approach <ArrowUpRight />
               </Link>
             </Button>
           </div>
@@ -53,12 +53,11 @@ function Index() {
         <span>
           <MapPin size={12} /> Atlanta, Georgia
         </span>
-        <span className="values">Vision &nbsp; / &nbsp; Stewardship &nbsp; / &nbsp; Legacy</span>
+        <span className="values">Vision &nbsp; • &nbsp; Stewardship &nbsp; • &nbsp; Legacy</span>
       </div>
       <section className="section wrap">
         <div className="section-header">
           <div className="section-label">
-            <span className="num">01 /</span>
             <span className="eyebrow">A considered perspective</span>
           </div>
           <div>
@@ -84,7 +83,6 @@ function Index() {
           <div className="focus-heading">
             <div>
               <div className="section-label">
-                <span className="num">02 /</span>
                 <span className="eyebrow">Our development focus</span>
               </div>
               <h2>Places with a next chapter.</h2>
@@ -97,25 +95,31 @@ function Index() {
             {[
               {
                 icon: Building2,
+                id: "commercial-redevelopment",
                 title: "Adaptive reuse & repositioning",
                 text: "Giving vacant and underutilized commercial properties a credible path to renewed purpose and stabilization.",
               },
               {
                 icon: Layers3,
+                id: "mixed-use",
                 title: "Neighborhood commercial & mixed-use",
                 text: "Right-sized retail, service, and mixed-use projects rooted in verified local demand.",
               },
               {
                 icon: LandPlot,
+                id: "phased-redevelopment",
                 title: "Phased community development",
                 text: "A long-term perspective on mixed-income housing and larger projects alongside experienced partners.",
               },
-            ].map((f, i) => (
+            ].map((f) => (
               <article className="focus-item" key={f.title}>
                 <f.icon className="focus-icon" strokeWidth={1} />
-                <h3>{f.title}</h3>
+                <h3>
+                  <Link to="/opportunities" hash={f.id}>
+                    {f.title}
+                  </Link>
+                </h3>
                 <p>{f.text}</p>
-                <div className="focus-number">0{i + 1} — DEVELOPMENT INTEREST</div>
               </article>
             ))}
           </div>
@@ -124,7 +128,6 @@ function Index() {
       <section className="wrap section">
         <div className="section-header">
           <div className="section-label">
-            <span className="num">03 /</span>
             <span className="eyebrow">Grounded in execution</span>
           </div>
           <div>
@@ -134,9 +137,11 @@ function Index() {
               construction experience.
             </h2>
             <p className="prose">
-              Led by founder and principal Daryl James, Axiom brings a construction-informed
-              perspective to development—from early cost analysis and predevelopment diligence to
-              delivery coordination and long-term stewardship.
+              Our founder’s background spans real estate investing, rehabilitation and commercial
+              construction. Through <EmeName />, Daryl has coordinated complex interior renovation
+              scopes involving multiple trades, including work at the Gammon Theology Center under
+              Bryson Constructors. That execution experience informs how Axiom evaluates budgets,
+              schedules, project risks and delivery partners.
             </p>
             <Link className="text-link" to="/approach">
               How we evaluate opportunities <ArrowUpRight size={15} />

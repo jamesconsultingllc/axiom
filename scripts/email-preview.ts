@@ -22,7 +22,9 @@ const inquiry = {
   email: "jordan@example.com",
   phone: "(404) 555-0142",
   organization: "Example Properties",
-  interest: "property" as const,
+  interest: "owner" as const,
+  property: "West End, Atlanta",
+  currentUse: "Vacant retail",
   message:
     "I would like to discuss a property opportunity in Metro Atlanta. The building is currently vacant, and I would welcome a conversation about what it could become.",
 };

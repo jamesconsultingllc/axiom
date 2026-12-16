@@ -6,7 +6,9 @@ const inquiry = {
   email: "jordan@example.com",
   phone: "(404) 555-0142",
   organization: "Example Properties",
-  interest: "property" as const,
+  interest: "owner" as const,
+  property: "West End, Atlanta",
+  currentUse: "Vacant retail",
   message: "I would like to discuss a property.\nIt is vacant.",
 };
 const doc = (html: string) => new DOMParser().parseFromString(html, "text/html");
@@ -22,11 +24,13 @@ describe("Website inquiry notification", () => {
     expect(replyTo).toBe("jordan@example.com");
     expect(text).toContain("Reply by email: jordan@example.com\nCall: +14045550142");
     for (const value of [
-      "Jordan Lee wants to talk about a property.",
+      "Jordan Lee wants to talk about a property they own.",
       "jordan@example.com",
       "(404) 555-0142",
       "Example Properties",
-      "A property opportunity",
+      "Property owner",
+      "West End, Atlanta",
+      "Vacant retail",
       "It is vacant.",
     ]) {
       expect(doc(html).body.textContent).toContain(value);
@@ -62,9 +66,10 @@ describe("Website inquiry notification", () => {
   });
 
   it.each([
-    ["partnership", "Jordan Lee wants to talk about a development partnership."],
+    ["broker", "Jordan Lee wants to talk about a property as a broker."],
+    ["community", "Jordan Lee wants to talk about a public or community partnership."],
     ["capital", "Jordan Lee wants to talk about a capital partnership."],
-    ["general", "Jordan Lee sent a general inquiry."],
+    ["other", "Jordan Lee sent a general inquiry."],
   ] as const)("words a %s inquiry", (interest, heading) =>
     expect(buildContactNotification({ ...inquiry, interest }).text).toContain(heading),
   );
