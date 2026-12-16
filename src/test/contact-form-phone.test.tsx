@@ -1,0 +1,28 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/contact-form.functions", () => ({ submitContact: vi.fn() }));
+import { ContactForm } from "@/components/axiom/contact-form";
+import { contactFormSchema, initialContactFormValues } from "@/lib/contact-form";
+
+describe("Contact form phone number", () => {
+  it("is a labelled, optional telephone field", () => {
+    render(<ContactForm />);
+    const phone = screen.getByLabelText("Phone");
+    expect(phone).toHaveAttribute("type", "tel");
+    expect(phone).toHaveAttribute("autocomplete", "tel");
+    expect(contactFormSchema.shape.phone.safeParse(initialContactFormValues.phone).success).toBe(
+      true,
+    );
+  });
+
+  it("explains a number that cannot be dialed", () => {
+    const { container } = render(<ContactForm />);
+    const phone = screen.getByLabelText("Phone");
+    fireEvent.change(phone, { target: { value: "12345" } });
+    fireEvent.submit(container.querySelector("form")!);
+    expect(phone).toHaveAccessibleDescription(/valid phone number/);
+    expect(phone).toHaveAttribute("aria-invalid", "true");
+  });
+});

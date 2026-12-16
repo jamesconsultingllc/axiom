@@ -28,6 +28,25 @@ download the three public media files, verify their SHA-256 digests in
 `hosting/assets.cjs` and serve them locally. Review both the asset pointer
 and digest when replacing a file. An unavailable or changed file stops the build.
 
+## Branded email
+
+`src/lib/email/template.ts` renders every Axiom email as HTML and plain text. Pass
+`audience: "customer"` or `"internal"` and only the sections that email needs.
+`bun scripts/email-preview.ts <output folder>` writes samples and the fill-in version
+without sending anything.
+
+Images load from `https://axiom.jamesconsulting.biz/email/`. Sent emails keep using those
+addresses, so add a new file name instead of replacing or removing an image.
+
+The contact form notifies the owner only when all of these are in place. Until then it
+stores the inquiry and logs that email is not configured:
+
+- A `send_email` binding named `EMAIL` on the Worker, with the sending domain set up in
+  Cloudflare Email Service. Limit it with `allowed_destination_addresses`.
+- `CONTACT_EMAIL_FROM`, an address on that domain, and `CONTACT_EMAIL_TO`, the inbox that receives inquiries: `contact@axiomdevelop.com`.
+- The `phone` column on `contact_submissions`, added through Lovable. Without it, an inquiry
+  that includes a phone number cannot be stored.
+
 ## Cloudflare Workers: development only
 
 `axiom-1498638670-dev` serves `axiom.jamesconsulting.biz` in James Consulting LLC.
