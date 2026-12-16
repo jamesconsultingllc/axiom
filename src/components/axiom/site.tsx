@@ -79,6 +79,8 @@ export function Site({
       >
         Skip to main content
       </a>
+      {/* Escape closes the menu from any control inside; the header itself is not a control. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <header
         className="site-header wrap"
         onKeyDown={(event) => {

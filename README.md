@@ -28,6 +28,17 @@ download the three public media files, verify their SHA-256 digests in
 `hosting/assets.cjs` and serve them locally. Review both the asset pointer
 and digest when replacing a file. An unavailable or changed file stops the build.
 
+## Accessibility and security
+
+Every change must meet WCAG 2.1 AA. `bun run test` runs axe on each page and checks text sizes and
+focus rings, and `bunx eslint .` applies the jsx-a11y rules. They cannot judge focus order or text
+over a photo, so also tab through the change in a browser and check it at 320px wide.
+
+`src/lib/security-headers.ts` sets the security headers for every page, and `public/_headers` sets
+them for static files. The Content-Security-Policy blocks scripts, fonts, images and connections
+from any site it does not list, so add a new provider there. Inline scripts need the request's
+nonce, which `src/start.ts` creates. The policy is left off in Lovable's preview so its editor works.
+
 ## Branded email
 
 `src/lib/email/template.ts` renders every Axiom email as HTML and plain text. Pass
@@ -41,9 +52,8 @@ linked images. An email rendered with `attachedLogo` must be sent with that atta
 Other images load from `https://axiom.jamesconsulting.biz/email/`. Sent emails keep using those
 addresses, so add a new file name instead of replacing or removing an image.
 
-The contact form emails each inquiry to the owner and keeps no copy. It does not use the
-Supabase project that Lovable created. Until all of these are in place, it tells the visitor to
-use the email link instead:
+The contact form emails each inquiry to the owner and keeps no copy; the site has no database.
+Until all of these are in place, it tells the visitor to use the email link instead:
 
 - `TURNSTILE_SITE_KEY` and `TURNSTILE_HOSTNAMES`, set under `vars` in `wrangler.jsonc`. Previews
   do not inherit them, so they have their own copy under `previews`. Hostnames are separated by
