@@ -54,7 +54,7 @@ describe("Submitting the contact form", () => {
     expect(await submitContact({ data })).toEqual({ ok: true });
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
-        to: "owner@example.com",
+        to: ["owner@example.com"],
         from: { email: "website@example.com", name: "Axiom website" },
         replyTo: "jordan@example.com",
         subject: "New website inquiry from Jordan Lee",
@@ -72,6 +72,13 @@ describe("Submitting the contact form", () => {
       expect(send.mock.calls[0]![0].text).toContain(value);
   });
 
+  it("sends one email to every inbox listed in the setting", async () => {
+    vi.stubEnv("CONTACT_EMAIL_TO", "owner@example.com, partner@example.com,");
+    expect(await submitContact({ data })).toEqual({ ok: true });
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0]![0].to).toEqual(["owner@example.com", "partner@example.com"]);
+  });
+
   it("accepts an inquiry without a phone number", async () => {
     expect(await submitContact({ data: { ...data, phone: "" } })).toEqual({ ok: true });
   });
@@ -87,8 +94,10 @@ describe("Submitting the contact form", () => {
   });
 
   it("never confirms an inquiry while email sending is not configured", async () => {
-    vi.stubEnv("CONTACT_EMAIL_TO", "");
-    expect(await submitContact({ data })).toMatchObject({ ok: false });
+    for (const none of ["", " , "]) {
+      vi.stubEnv("CONTACT_EMAIL_TO", none);
+      expect(await submitContact({ data })).toMatchObject({ ok: false });
+    }
     vi.stubEnv("CONTACT_EMAIL_TO", "owner@example.com");
     delete worker.__env__;
     expect(await submitContact({ data })).toMatchObject({ ok: false });

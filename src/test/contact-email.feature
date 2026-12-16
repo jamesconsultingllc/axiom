@@ -4,6 +4,7 @@ Feature: Axiom branded email
     When a visitor submits a valid inquiry
     Then the owner receives an HTML and plain-text notification
     And replying to it addresses the visitor
+    And every inbox listed in the recipient setting receives it
     And "Reply by email" opens a message that greets the visitor and quotes their message
 
   Scenario: Visitor text cannot change the email

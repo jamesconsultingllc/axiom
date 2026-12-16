@@ -50,7 +50,8 @@ use the email link instead:
 - Three secrets, never stored in this repository:
   - `TURNSTILE_SECRET`, the secret of that same widget.
   - `CONTACT_EMAIL_FROM`, an address on the sending domain.
-  - `CONTACT_EMAIL_TO`, the inbox that receives inquiries.
+  - `CONTACT_EMAIL_TO`, the inbox that receives inquiries, or several separated by commas. Everyone
+    listed sees the other addresses.
 
 Set each secret with `wrangler secret put` for the Worker, `wrangler preview base-config secret put`
 for new previews and `wrangler preview secret put` for an existing one. Deploys leave secrets alone
