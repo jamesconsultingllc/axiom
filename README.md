@@ -52,9 +52,8 @@ linked images. An email rendered with `attachedLogo` must be sent with that atta
 Other images load from `https://axiom.jamesconsulting.biz/email/`. Sent emails keep using those
 addresses, so add a new file name instead of replacing or removing an image.
 
-The contact form emails each inquiry to the owner and keeps no copy. It does not use the
-Supabase project that Lovable created. Until all of these are in place, it tells the visitor to
-use the email link instead:
+The contact form emails each inquiry to the owner and keeps no copy; the site has no database.
+Until all of these are in place, it tells the visitor to use the email link instead:
 
 - `TURNSTILE_SITE_KEY` and `TURNSTILE_HOSTNAMES`, set under `vars` in `wrangler.jsonc`. Previews
   do not inherit them, so they have their own copy under `previews`. Hostnames are separated by
