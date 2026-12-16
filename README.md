@@ -45,14 +45,18 @@ use the email link instead:
 - `TURNSTILE_SITE_KEY` and `TURNSTILE_HOSTNAMES`, set under `vars` in `wrangler.jsonc`. Previews
   do not inherit them, so they have their own copy under `previews`. Hostnames are separated by
   commas, and `*.example.com` allows every subdomain.
-- `TURNSTILE_SECRET`, the secret of that same widget. Set it with `wrangler secret put` for the
-  Worker and `wrangler preview secret put` for a preview. Never put it in a file here.
-- A `send_email` binding named `EMAIL`, limited to one sender and one recipient. The sending domain
-  must be set up in Cloudflare Email Service in the Worker's own account.
-- `CONTACT_EMAIL_FROM`, an address on that domain, and `CONTACT_EMAIL_TO`, the inbox that receives
-  inquiries. Both are under `vars`; when either changes, change the binding's allowed addresses too.
+- A `send_email` binding named `EMAIL`. The sending domain must be set up in Cloudflare Email
+  Service in the Worker's own account.
+- Three secrets, never stored in this repository:
+  - `TURNSTILE_SECRET`, the secret of that same widget.
+  - `CONTACT_EMAIL_FROM`, an address on the sending domain.
+  - `CONTACT_EMAIL_TO`, the inbox that receives inquiries.
 
-`hosting/setup.cjs` holds the same values and must match `wrangler.jsonc`.
+Set each secret with `wrangler secret put` for the Worker, `wrangler preview base-config secret put`
+for new previews and `wrangler preview secret put` for an existing one. Deploys leave secrets alone
+but overwrite plain variables set in the dashboard.
+
+`hosting/setup.cjs` holds the same public values and must match `wrangler.jsonc`.
 
 ## Cloudflare Workers: development only
 

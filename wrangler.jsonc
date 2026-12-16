@@ -14,37 +14,21 @@
       },
       "vars": {
         "TURNSTILE_SITE_KEY": "0x4AAAAAAGhjw92czcK8xNf0",
-        "TURNSTILE_HOSTNAMES": "axiom.jamesconsulting.biz",
-        "CONTACT_EMAIL_FROM": "website@axiom.jamesconsulting.biz",
-        "CONTACT_EMAIL_TO": "contact@axiomdevelop.com"
+        "TURNSTILE_HOSTNAMES": "axiom.jamesconsulting.biz"
       },
       "send_email": [
         {
-          "name": "EMAIL",
-          "allowed_destination_addresses": [
-            "contact@axiomdevelop.com"
-          ],
-          "allowed_sender_addresses": [
-            "website@axiom.jamesconsulting.biz"
-          ]
+          "name": "EMAIL"
         }
       ],
       "previews": {
         "vars": {
           "TURNSTILE_SITE_KEY": "0x4AAAAAAGhjw92czcK8xNf0",
-          "TURNSTILE_HOSTNAMES": "*.axiom.jamesconsulting.biz",
-          "CONTACT_EMAIL_FROM": "website@axiom.jamesconsulting.biz",
-          "CONTACT_EMAIL_TO": "contact@axiomdevelop.com"
+          "TURNSTILE_HOSTNAMES": "*.axiom.jamesconsulting.biz"
         },
         "send_email": [
           {
-            "name": "EMAIL",
-            "allowed_destination_addresses": [
-              "contact@axiomdevelop.com"
-            ],
-            "allowed_sender_addresses": [
-              "website@axiom.jamesconsulting.biz"
-            ]
+            "name": "EMAIL"
           }
         ]
       },

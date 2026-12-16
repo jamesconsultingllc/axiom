@@ -77,21 +77,12 @@ function setup(provider, root, run = execSync, ...options) {
   const name = `${slug || "site"}-${repo.id}`;
   const axiom = name === "axiom-1498638670";
   const assets = { directory: "./public" };
-  // Public values only; TURNSTILE_SECRET is a Worker secret.
+  // Public values only. TURNSTILE_SECRET and the CONTACT_EMAIL addresses are Worker secrets.
   const vars = (hostnames) => ({
     TURNSTILE_SITE_KEY: "0x4AAAAAAGhjw92czcK8xNf0",
     TURNSTILE_HOSTNAMES: hostnames,
-    CONTACT_EMAIL_FROM: "website@axiom.jamesconsulting.biz",
-    CONTACT_EMAIL_TO: "contact@axiomdevelop.com",
   });
-  // The form can only email the owner, and only as the website.
-  const send_email = [
-    {
-      name: "EMAIL",
-      allowed_destination_addresses: ["contact@axiomdevelop.com"],
-      allowed_sender_addresses: ["website@axiom.jamesconsulting.biz"],
-    },
-  ];
+  const send_email = [{ name: "EMAIL" }];
   const config = {
     name,
     compatibility_date: "2026-01-01",
