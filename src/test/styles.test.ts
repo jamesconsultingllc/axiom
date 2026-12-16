@@ -45,3 +45,23 @@ describe("mobile hero layout", () => {
     expect(Number.parseInt(padding ?? "", 10)).toBeGreaterThanOrEqual(56);
   });
 });
+
+describe("readable text and visible focus", () => {
+  it("sets no text smaller than 12px", () => {
+    const sizes = Array.from(css.matchAll(/font-size:(\d+)px/g), (match) => Number(match[1]));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(sizes.filter((size) => size < 12)).toEqual([]);
+  });
+
+  it("uses a light focus ring on the photo and navy areas", () => {
+    expect(css).toMatch(
+      /:is\(\.hero,\.contact-band\) :is\(a,button\):focus-visible\{outline-color:var\(--primary-foreground\)\}/,
+    );
+  });
+
+  it("puts the hero caption on its own dark backing", () => {
+    const note = declarations(css.slice(css.indexOf(".hero-note{") - 1), ".hero-note");
+    expect(note.get("background")).toBe("var(--hero-shade)");
+    expect(note.has("opacity")).toBe(false);
+  });
+});

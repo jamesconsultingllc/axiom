@@ -1,6 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { contentSecurityPolicy } from "./lib/security-headers";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -25,6 +26,18 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Gives each page's inline scripts a one-time nonce, which src/router.tsx puts on them, and
+// allows only those. src/server.ts adds the headers that need no nonce.
+const cspMiddleware = createMiddleware().server(async ({ next }) => {
+  const cspNonce = crypto.randomUUID();
+  const result = await next({ context: { cspNonce } });
+  const { headers } = result.response;
+  if (headers.get("content-type")?.includes("text/html")) {
+    headers.set("Content-Security-Policy", contentSecurityPolicy(cspNonce));
+  }
+  return result;
+});
+
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
 // Enabling Lovable Cloud adds functionMiddleware: [attachSupabaseAuth], the bearer token that
@@ -33,5 +46,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, cspMiddleware, csrfMiddleware],
 }));

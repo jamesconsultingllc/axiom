@@ -40,6 +40,11 @@ declare global {
   }
 }
 
+const CHECK_FAILED =
+  "The security check could not load. Please refresh the page, or use the email link instead.";
+const CHECK_UNFINISHED =
+  "The security check is not finished. Please complete it and send again, or use the email link instead.";
+
 type FieldErrors = Partial<Record<keyof ContactFormFields, string>>;
 
 /**
@@ -55,10 +60,22 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState("");
   const [widgetError, setWidgetError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const thanksRef = useRef<HTMLHeadingElement>(null);
+  const wasSubmitted = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const submitContactFn = useServerFn(submitContact);
   const aboutProperty = values.interest !== "" && interests[values.interest].aboutProperty;
+
+  // The form and the thank-you message replace each other, which would drop keyboard focus.
+  useEffect(() => {
+    if (submitted) thanksRef.current?.focus();
+    else if (wasSubmitted.current) {
+      formRef.current?.querySelector<HTMLElement>('[name="name"]')?.focus();
+    }
+    wasSubmitted.current = submitted;
+  }, [submitted]);
 
   useEffect(() => {
     // The thank-you message replaces the form, so each new form needs its own widget.
@@ -81,17 +98,24 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
           callback: (nextToken) => {
             setToken(nextToken);
             setWidgetError("");
-            setFormError("");
+            // A failed send also restarts the check, so leave any other message on screen.
+            setFormError((current) => (current === CHECK_UNFINISHED ? "" : current));
           },
           "expired-callback": () => setToken(""),
           "error-callback": () => {
             setToken("");
-            setWidgetError("Security verification could not load. Please refresh and try again.");
+            setWidgetError(CHECK_FAILED);
           },
         });
       } catch {
-        setWidgetError("Security verification could not load. Please refresh and try again.");
+        setWidgetError(CHECK_FAILED);
       }
+    };
+
+    const reportBlocked = () => {
+      // Remove the failed script so that the next form loads it again.
+      document.getElementById(TURNSTILE_SCRIPT_ID)?.remove();
+      setWidgetError(CHECK_FAILED);
     };
 
     if (window.turnstile) {
@@ -108,11 +132,14 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
         document.head.appendChild(script);
       }
       script.addEventListener("load", renderWidget);
+      script.addEventListener("error", reportBlocked);
     }
 
     return () => {
       cancelled = true;
-      document.getElementById(TURNSTILE_SCRIPT_ID)?.removeEventListener("load", renderWidget);
+      const script = document.getElementById(TURNSTILE_SCRIPT_ID);
+      script?.removeEventListener("load", renderWidget);
+      script?.removeEventListener("error", reportBlocked);
       delete window[TURNSTILE_CALLBACK];
       if (widgetIdRef.current && window.turnstile) {
         window.turnstile.remove(widgetIdRef.current);
@@ -129,6 +156,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const parsed = contactFormSchema.safeParse({
       ...values,
       currentUse: aboutProperty ? values.currentUse : "",
@@ -153,7 +181,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
       return;
     }
     if (!token) {
-      setFormError("Please complete the security verification before sending.");
+      setFormError(CHECK_UNFINISHED);
       return;
     }
 
@@ -180,7 +208,9 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
     return (
       <div className="form-success" role="status">
         <Check aria-hidden="true" size={26} />
-        <h2>Thank you for reaching out.</h2>
+        <h2 ref={thanksRef} tabIndex={-1}>
+          Thank you for reaching out.
+        </h2>
         <p className="prose">
           Your inquiry has been received. We appreciate your interest in Axiom Development Partners.
         </p>
@@ -197,7 +227,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className="contact-form" onSubmit={handleSubmit} noValidate>
       <div className="form-grid">
         <div className="form-field">
           <Label htmlFor="contact-name">Name *</Label>
@@ -397,7 +427,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
       )}
 
       <div className="form-submit-row">
-        <Button type="submit" variant="gold" disabled={pending || !token}>
+        <Button type="submit" variant="gold" aria-disabled={pending}>
           {pending ? (
             <LoaderCircle className="animate-spin" aria-hidden="true" />
           ) : (

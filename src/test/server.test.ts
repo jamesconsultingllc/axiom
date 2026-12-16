@@ -58,3 +58,17 @@ describe("Worker server entry", () => {
     expect(occurrences("h3 swallowed SSR error")).toBe(1);
   });
 });
+
+describe("Security headers on every Worker response", () => {
+  it("protects pages and the error page", async () => {
+    entry.fetch.mockResolvedValueOnce(new Response("page"));
+    const page = await server.fetch(request("page"), {}, {});
+    entry.fetch.mockRejectedValueOnce(new Error("broken"));
+    const failure = await server.fetch(request("page"), {}, {});
+    expect(failure.status).toBe(500);
+    for (const { headers } of [page, failure]) {
+      expect(headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+      expect(headers.get("x-content-type-options")).toBe("nosniff");
+    }
+  });
+});

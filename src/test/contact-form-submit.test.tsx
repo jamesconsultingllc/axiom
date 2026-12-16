@@ -109,4 +109,87 @@ describe("Sending an inquiry", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("email link");
     expect(screen.getByLabelText(/^Name/)).toHaveValue("Jordan Lee");
   });
+
+  it("moves focus to the confirmation, then back to a new form", async () => {
+    submit.mockResolvedValue({ ok: true });
+    render(<ContactForm siteKey="site-key" />);
+    expect(screen.getByLabelText(/^Name/)).not.toHaveFocus();
+    fill();
+    await act(async () => void send());
+    expect(screen.getByRole("heading", { name: /thank you/i })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: /another inquiry/i }));
+    expect(screen.getByLabelText(/^Name/)).toHaveFocus();
+  });
+
+  it("keeps focus on the button and sends once while an inquiry is on its way", async () => {
+    let finish!: (result: { ok: false; error: string }) => void;
+    submit.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    render(<ContactForm siteKey="site-key" />);
+    fill();
+    const button = screen.getByRole("button", { name: /send inquiry/i });
+    button.focus();
+    await act(async () => void send());
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    await act(async () => void send());
+    expect(submit).toHaveBeenCalledOnce();
+    await act(async () => finish({ ok: false, error: "Please try again." }));
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute("aria-disabled", "false");
+  });
+});
+
+describe("When sending fails and the security check runs again", () => {
+  it("keeps the reason on screen after the new check passes", async () => {
+    let pass = () => {};
+    window.turnstile!.render = (_container, options) => {
+      pass = () => options.callback("token");
+      pass();
+      return "widget";
+    };
+    window.turnstile!.reset = () => pass();
+    submit.mockResolvedValue({ ok: false, error: "Your inquiry could not be sent." });
+    render(<ContactForm siteKey="site-key" />);
+    fill();
+    await act(async () => void send());
+    expect(screen.getByRole("alert")).toHaveTextContent("could not be sent");
+  });
+
+  it("clears the reminder to finish the check once it is finished", () => {
+    let pass = () => {};
+    window.turnstile!.render = (_container, options) => {
+      pass = () => options.callback("token");
+      return "widget";
+    };
+    render(<ContactForm siteKey="site-key" />);
+    fill();
+    send();
+    expect(screen.getByRole("alert")).toHaveTextContent("not finished");
+    act(() => pass());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("When the security check is blocked", () => {
+  beforeEach(() => delete window.turnstile);
+  afterEach(() => document.getElementById("axiom-turnstile-script")?.remove());
+
+  it("says so, points to the email link and tries again next time", () => {
+    const { unmount } = render(<ContactForm siteKey="site-key" />);
+    const script = document.getElementById("axiom-turnstile-script")!;
+    fireEvent.error(script);
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not load.*email link/);
+    unmount();
+    render(<ContactForm siteKey="site-key" />);
+    expect(document.getElementById("axiom-turnstile-script")).not.toBe(script);
+  });
+
+  it("explains why a complete inquiry was not sent", () => {
+    render(<ContactForm siteKey="site-key" />);
+    fill();
+    const button = screen.getByRole("button", { name: /send inquiry/i });
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    expect(screen.getByRole("alert")).toHaveTextContent(/security check.*email link/);
+    expect(submit).not.toHaveBeenCalled();
+  });
 });

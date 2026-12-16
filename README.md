@@ -28,6 +28,17 @@ download the three public media files, verify their SHA-256 digests in
 `hosting/assets.cjs` and serve them locally. Review both the asset pointer
 and digest when replacing a file. An unavailable or changed file stops the build.
 
+## Accessibility and security
+
+Every change must meet WCAG 2.1 AA. `bun run test` runs axe on each page and checks text sizes and
+focus rings, and `bunx eslint .` applies the jsx-a11y rules. They cannot judge focus order or text
+over a photo, so also tab through the change in a browser and check it at 320px wide.
+
+`src/lib/security-headers.ts` sets the security headers for every page, and `public/_headers` sets
+them for static files. The Content-Security-Policy blocks scripts, fonts, images and connections
+from any site it does not list, so add a new provider there. Inline scripts need the request's
+nonce, which `src/start.ts` creates. The policy is left off in Lovable's preview so its editor works.
+
 ## Branded email
 
 `src/lib/email/template.ts` renders every Axiom email as HTML and plain text. Pass
