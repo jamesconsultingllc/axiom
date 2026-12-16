@@ -38,14 +38,14 @@ without sending anything.
 Images load from `https://axiom.jamesconsulting.biz/email/`. Sent emails keep using those
 addresses, so add a new file name instead of replacing or removing an image.
 
-The contact form notifies the owner only when all of these are in place. Until then it
-stores the inquiry and logs that email is not configured:
+The contact form emails each inquiry to the owner and keeps no copy. It does not use the
+Supabase project that Lovable created. Until all of these are in place, it tells the visitor to
+use the email link instead:
 
+- `TURNSTILE_SECRET` and `TURNSTILE_HOSTNAMES` on the Worker.
 - A `send_email` binding named `EMAIL` on the Worker, with the sending domain set up in
   Cloudflare Email Service. Limit it with `allowed_destination_addresses`.
 - `CONTACT_EMAIL_FROM`, an address on that domain, and `CONTACT_EMAIL_TO`, the inbox that receives inquiries: `contact@axiomdevelop.com`.
-- The `phone` column on `contact_submissions`, added through Lovable. Without it, an inquiry
-  that includes a phone number cannot be stored.
 
 ## Cloudflare Workers: development only
 

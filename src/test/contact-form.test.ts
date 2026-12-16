@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  contactFormSchema,
-  interestKeys,
-  interests,
-  storedMessage,
-  contactSubmissionSchema,
-  TURNSTILE_ACTION,
-} from "@/lib/contact-form";
+import { contactFormSchema, contactSubmissionSchema, TURNSTILE_ACTION } from "@/lib/contact-form";
 
 const validInquiry = {
   name: "Jordan Lee",
@@ -36,9 +29,9 @@ describe("Contact inquiry rules", () => {
     );
   });
 
-  it("rejects messages longer than 1,600 characters", () => {
+  it("rejects messages longer than 2,000 characters", () => {
     expect(
-      contactFormSchema.safeParse({ ...validInquiry, message: "x".repeat(1601) }).success,
+      contactFormSchema.safeParse({ ...validInquiry, message: "x".repeat(2001) }).success,
     ).toBe(false);
   });
 
@@ -59,22 +52,5 @@ describe("Contact inquiry rules", () => {
       contactFormSchema.safeParse({ ...validInquiry, organization: "Individual" }).success,
     ).toBe(true);
     expect(contactFormSchema.safeParse({ ...validInquiry, interest: "" }).success).toBe(false);
-  });
-
-  it("always stores a category and message the table accepts", () => {
-    const long = "x".repeat(120);
-    for (const interest of interestKeys) {
-      const inquiry = contactFormSchema.parse({
-        ...validInquiry,
-        interest,
-        property: long,
-        currentUse: long,
-        message: "x".repeat(1600),
-      });
-      expect(storedMessage(inquiry).length).toBeLessThanOrEqual(2000);
-      expect(["property", "partnership", "capital", "general"]).toContain(
-        interests[interest].stored,
-      );
-    }
   });
 });

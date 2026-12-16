@@ -35,11 +35,11 @@ function Privacy() {
         </p>
         <h2>Who handles it</h2>
         <p className="prose">
-          Inquiries are stored in a database and may be sent to our email inbox by the service
-          providers that run this website. Cloudflare hosts the site, and its Turnstile service
-          checks that the form is not being used by automated programs. To do that, Turnstile
-          processes technical information such as your IP address and browser details. Fonts are
-          loaded from Google, which receives your IP address when your browser requests them.
+          Your inquiry is sent to our email inbox. This website does not keep a copy in a database.
+          Cloudflare hosts the site and sends the email, and its Turnstile service checks that the
+          form is not being used by automated programs. To do that, Turnstile processes technical
+          information such as your IP address and browser details. Fonts are loaded from Google,
+          which receives your IP address when your browser requests them.
         </p>
         <h2>Cookies</h2>
         <p className="prose">

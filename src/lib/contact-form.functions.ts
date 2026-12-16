@@ -1,12 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-import {
-  contactSubmissionSchema,
-  interests,
-  storedMessage,
-  TURNSTILE_ACTION,
-} from "@/lib/contact-form";
+import { contactSubmissionSchema, TURNSTILE_ACTION } from "@/lib/contact-form";
 
 const siteverifyResultSchema = z.object({
   success: z.boolean(),
@@ -78,26 +73,13 @@ export const submitContact = createServerFn({ method: "POST" })
       };
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("contact_submissions").insert({
-      name: data.name,
-      email: data.email,
-      ...(data.phone ? { phone: data.phone } : {}),
-      organization: data.organization,
-      interest: interests[data.interest].stored,
-      message: storedMessage(data),
-    });
-
-    if (error) {
-      console.error("Contact submission could not be stored:", error.message);
+    const { notifyOwner } = await import("@/lib/email/notify-owner.server");
+    if (!(await notifyOwner(data))) {
       return {
         ok: false,
         error: "Your inquiry could not be sent. Please try again or use the email link.",
       };
     }
-
-    const { notifyOwner } = await import("@/lib/email/notify-owner.server");
-    await notifyOwner(data);
 
     return { ok: true };
   });

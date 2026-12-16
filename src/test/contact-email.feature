@@ -1,7 +1,7 @@
 Feature: Axiom branded email
   Scenario: The owner is told about a website inquiry
     Given email sending is configured for the contact form
-    When a visitor submits a valid inquiry and it is stored
+    When a visitor submits a valid inquiry
     Then the owner receives an HTML and plain-text notification
     And replying to it addresses the visitor
     And "Reply by email" opens a message that greets the visitor and quotes their message
@@ -17,10 +17,11 @@ Feature: Axiom branded email
     When a visitor enters a number that cannot be dialed
     Then the form asks for a valid phone number
 
-  Scenario: Email trouble never loses an inquiry
-    Given an inquiry has been stored
-    When the notification is not configured or cannot be sent
-    Then the visitor still sees that their inquiry was received
+  Scenario: The visitor always knows whether the inquiry was sent
+    Given the site keeps no copy of an inquiry
+    When the email is not configured or cannot be sent
+    Then the visitor is asked to try again or use the email link
+    And what they typed stays in the form
     And the log does not contain the visitor's details
 
   Scenario: The same design carries customer emails

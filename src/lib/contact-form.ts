@@ -4,25 +4,19 @@ import { phoneHref } from "@/lib/phone";
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAGyDxi6A03C8pZpD";
 export const TURNSTILE_ACTION = "contact";
 
-/**
- * The areas of interest a visitor can choose.
- *
- * `stored` is the nearest category the `contact_submissions` table accepts. The exact choice is
- * kept at the top of the stored message.
- */
+/** The areas of interest a visitor can choose. */
 export const interests = {
-  owner: { label: "Property owner", stored: "property", aboutProperty: true },
-  broker: { label: "Broker", stored: "property", aboutProperty: true },
-  capital: { label: "Capital partner", stored: "capital", aboutProperty: false },
-  community: { label: "Public/community partner", stored: "partnership", aboutProperty: false },
-  other: { label: "Other", stored: "general", aboutProperty: false },
+  owner: { label: "Property owner", aboutProperty: true },
+  broker: { label: "Broker", aboutProperty: true },
+  capital: { label: "Capital partner", aboutProperty: false },
+  community: { label: "Public/community partner", aboutProperty: false },
+  other: { label: "Other", aboutProperty: false },
 } as const;
 
 export type Interest = keyof typeof interests;
 export const interestKeys = Object.keys(interests) as [Interest, ...Interest[]];
 
-// The table limits a stored message to 2,000 characters, including the lines storedMessage adds.
-export const MESSAGE_LIMIT = 1600;
+export const MESSAGE_LIMIT = 2000;
 
 export const contactFormSchema = z.object({
   name: z
@@ -80,19 +74,3 @@ export const initialContactFormValues: ContactFormFields = {
   currentUse: "",
   message: "",
 };
-
-/**
- * The message as stored, led by the details the table has no columns for.
- *
- * @param inquiry - The validated form values
- * @returns Text that fits the table's 2,000-character limit
- */
-export function storedMessage(inquiry: ContactFormValues): string {
-  return [
-    `Area of interest: ${interests[inquiry.interest].label}`,
-    ...(inquiry.property ? [`Property or market: ${inquiry.property}`] : []),
-    ...(inquiry.currentUse ? [`Current use: ${inquiry.currentUse}`] : []),
-    "",
-    inquiry.message,
-  ].join("\n");
-}
