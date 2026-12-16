@@ -206,6 +206,13 @@ test("a failed site build cannot publish a stale Worker", (t) => {
   );
 });
 
+test("every site build packages the media the pages link to", () => {
+  const { scripts } = JSON.parse(readFileSync(join(__dirname, "..", "package.json")));
+  for (const name of ["build", "build:dev"]) {
+    assert.match(scripts[name], /^vite build.* && node hosting\/assets\.cjs$/, name);
+  }
+});
+
 test("media packaging rejects a changed asset before writing it", async (t) => {
   const { stageAssets } = require("./assets.cjs");
   const dir = project(t);

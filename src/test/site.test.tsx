@@ -58,6 +58,18 @@ describe("Axiom site navigation", () => {
     },
   );
 
+  it("keeps every call-to-action at least 44px tall", async () => {
+    await renderSite("/");
+    const actions = await screen.findAllByRole("link", {
+      name: /Discover our approach|Partner with Axiom|Explore a partnership/,
+    });
+    expect(actions).toHaveLength(3);
+    for (const action of actions) {
+      const heights = action.className.split(" ").filter((name) => /^h-\d+$/.test(name));
+      expect(heights).toEqual(["h-11"]);
+    }
+  });
+
   it("opens the mobile links after the toggle and returns focus on Escape", async () => {
     await renderSite("/");
     const toggle = await screen.findByRole("button", { name: "Open menu" });

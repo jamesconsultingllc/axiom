@@ -1,11 +1,24 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 // Captures the original Error out-of-band so server.ts can recover the stack
 // when h3 has already swallowed the throw into a generic 500 Response.
+//
+// A Worker isolate serves many requests at once, so the captured error lives in a
+// per-request scope rather than a module-level slot: a request can never read, or
+// clear, the error of another request.
 
-let lastCapturedError: { error: unknown; at: number } | undefined;
-const TTL_MS = 5_000;
+type CaptureScope = { error?: unknown };
 
+const captureScope = new AsyncLocalStorage<CaptureScope>();
+
+export function runWithErrorCapture<T>(task: () => T): T {
+  return captureScope.run({}, task);
+}
+
+// Errors logged outside a request scope belong to no request and are not kept.
 function record(error: unknown) {
-  lastCapturedError = { error, at: Date.now() };
+  const scope = captureScope.getStore();
+  if (scope) scope.error = error;
 }
 
 // h3's HTTPError serializes to {"status":500,"unhandled":true,"message":"HTTPError"} —
@@ -70,12 +83,9 @@ if (typeof globalThis.addEventListener === "function") {
 }
 
 export function consumeLastCapturedError(): unknown {
-  if (!lastCapturedError) return undefined;
-  if (Date.now() - lastCapturedError.at > TTL_MS) {
-    lastCapturedError = undefined;
-    return undefined;
-  }
-  const { error } = lastCapturedError;
-  lastCapturedError = undefined;
+  const scope = captureScope.getStore();
+  if (!scope) return undefined;
+  const { error } = scope;
+  scope.error = undefined;
   return error;
 }
