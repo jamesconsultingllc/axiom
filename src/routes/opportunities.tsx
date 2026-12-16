@@ -4,52 +4,75 @@ import { Site, PageTop, pageHead } from "@/components/axiom/site";
 export const Route = createFileRoute("/opportunities")({
   head: () =>
     pageHead(
+      "/opportunities",
       "Partnerships & opportunities",
-      "Explore Axiom’s Metro Atlanta development interests and opportunities for landowners, agencies, lenders, equity partners, and co-developers.",
+      "Axiom’s markets of interest in Metro Atlanta and Jackson, Mississippi, and the property and partnership conversations we welcome.",
     ),
   component: Opportunities,
 });
 function Opportunities() {
   return (
-    <Site>
+    <Site invitation={false}>
       <PageTop
-        label="03 / Partnerships & opportunities"
+        label="Partnerships & opportunities"
         title="The right place. The right partners."
         description="We welcome conversations about underused properties, feasible joint ventures, and thoughtful partnerships that can create lasting neighborhood value."
       />
       <section className="wrap section detail-grid">
-        <aside>
-          <div className="eyebrow">Geographic priority</div>
-          <h2 className="detail-title">Metro Atlanta</h2>
-          <p className="prose">
-            With particular interest in redevelopment corridors and Tax Allocation District
-            opportunities.
-          </p>
-        </aside>
+        <div className="eyebrow">Markets of interest</div>
+        <div className="markets">
+          <div>
+            <h2 className="detail-title">Metro Atlanta</h2>
+            <p className="prose">
+              Exploring selected commercial, multifamily and redevelopment opportunities where
+              market demand, asset condition and financial feasibility support a credible plan. Some
+              opportunities may be in Tax Allocation Districts (TADs), designated areas where
+              tax-increment financing mechanisms may be available subject to eligibility and
+              approval.
+            </p>
+          </div>
+          <div>
+            <h2 className="detail-title">Jackson, Mississippi</h2>
+            <p className="prose">
+              Evaluating potential reinvestment opportunities connected to historic commercial
+              corridors and surrounding neighborhoods, informed by local partnerships, market
+              evidence and the viability of a phased plan.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section className="wrap section detail-grid border-t">
+        <div className="eyebrow">Development focus</div>
         <div>
           <h2>Where we see possibility.</h2>
           <ul className="detail-list">
-            <li>
-              <h3>Adaptive reuse & repositioning</h3>
-              <p className="prose">
-                Vacant or underutilized commercial properties with a credible path to stabilization.
-              </p>
-            </li>
-            <li>
-              <h3>Neighborhood commercial & mixed-use</h3>
-              <p className="prose">
-                Right-sized retail, service, and mixed-use projects grounded in verified local
-                demand.
-              </p>
-            </li>
-            <li>
-              <h3>Phased community development</h3>
-              <p className="prose">
-                Longer-term interest in mixed-income housing and larger projects alongside
-                experienced partners.
-              </p>
-            </li>
+            {[
+              {
+                id: "commercial-redevelopment",
+                title: "Commercial Redevelopment & Repositioning",
+                text: "Existing commercial buildings where a credible use, tenant demand and achievable renovation scope may support renewed utility and value.",
+              },
+              {
+                id: "phased-redevelopment",
+                title: "Adaptive Reuse & Phased Redevelopment",
+                text: "Properties whose alternative uses can be evaluated against entitlement, code, parking, rehabilitation cost and phase-by-phase economics.",
+              },
+              {
+                id: "partnerships",
+                title: "Development Partnerships",
+                text: "Property and redevelopment opportunities involving owners, brokers, public stakeholders or capital partners where responsibilities, economics and risks can be defined before commitments are made.",
+              },
+            ].map((card) => (
+              <li id={card.id} key={card.id}>
+                <h3>{card.title}</h3>
+                <p className="prose">{card.text}</p>
+              </li>
+            ))}
           </ul>
+          <p className="prose" id="mixed-use">
+            Neighborhood commercial and mixed-use projects, and phased community development
+            alongside experienced partners, also remain areas of potential interest.
+          </p>
         </div>
       </section>
       <section className="focus-section">

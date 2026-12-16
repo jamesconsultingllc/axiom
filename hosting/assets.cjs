@@ -5,10 +5,6 @@ const { dirname, join } = require("node:path");
 // Lovable's preview proxy serves these paths in the editor, but not in a Worker.
 const assets = [
   [
-    require("../src/assets/axiom-logo.png.asset.json"),
-    "101502822ad8ff6e0514680332572740237efb29c2fec3eac5b8d329fe01f901",
-  ],
-  [
     require("../src/assets/neighborhood-architecture.jpg.asset.json"),
     "8de9b40792b34e7b508b2036fe4f209ec6fcb77e7337942c256f2831edd2cfda",
   ],

@@ -77,6 +77,12 @@ function setup(provider, root, run = execSync, ...options) {
   const name = `${slug || "site"}-${repo.id}`;
   const axiom = name === "axiom-1498638670";
   const assets = { directory: "./public" };
+  // Public values only. TURNSTILE_SECRET and the CONTACT_EMAIL addresses are Worker secrets.
+  const vars = (hostnames) => ({
+    TURNSTILE_SITE_KEY: "0x4AAAAAAGhjw92czcK8xNf0",
+    TURNSTILE_HOSTNAMES: hostnames,
+  });
+  const send_email = [{ name: "EMAIL" }];
   const config = {
     name,
     compatibility_date: "2026-01-01",
@@ -87,7 +93,10 @@ function setup(provider, root, run = execSync, ...options) {
             main: "./.output/server/index.mjs",
             compatibility_flags: ["nodejs_compat"],
             assets: { directory: "./.output/public", binding: "ASSETS" },
-            previews: {},
+            vars: vars("axiom.jamesconsulting.biz"),
+            send_email,
+            // Previews do not inherit vars or bindings.
+            previews: { vars: vars("*.axiom.jamesconsulting.biz"), send_email },
             routes: [
               { pattern: "axiom.jamesconsulting.biz", custom_domain: true, previews_enabled: true },
             ],

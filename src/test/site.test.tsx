@@ -61,9 +61,9 @@ describe("Axiom site navigation", () => {
   it("keeps every call-to-action at least 44px tall", async () => {
     await renderSite("/");
     const actions = await screen.findAllByRole("link", {
-      name: /Discover our approach|Partner with Axiom|Explore a partnership/,
+      name: /^(Discuss an Opportunity|Our Approach)$/,
     });
-    expect(actions).toHaveLength(3);
+    expect(actions).toHaveLength(4);
     for (const action of actions) {
       const heights = action.className.split(" ").filter((name) => /^h-\d+$/.test(name));
       expect(heights).toEqual(["h-11"]);
@@ -77,17 +77,17 @@ describe("Axiom site navigation", () => {
     expect(heights).toEqual(["h-11"]);
   });
 
-  it("gives the footer profile link a 44px touch target", async () => {
+  it("gives the privacy link its own footer entry", async () => {
     await renderSite("/");
-    const link = await screen.findByRole("link", { name: /Company profile/ });
-    expect(link).toHaveClass("inline-flex", "items-center", "min-h-11", "min-w-11");
+    const link = await screen.findByRole("link", { name: "Privacy Policy" });
+    expect(link).toHaveAttribute("href", "/privacy");
   });
 
   it("opens the mobile links after the toggle and returns focus on Escape", async () => {
     await renderSite("/");
     const toggle = await screen.findByRole("button", { name: "Open menu" });
     fireEvent.click(toggle);
-    const nav = screen.getByRole("navigation");
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(toggle.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.keyDown(nav, { key: "Escape" });

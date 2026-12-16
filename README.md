@@ -38,14 +38,26 @@ without sending anything.
 Images load from `https://axiom.jamesconsulting.biz/email/`. Sent emails keep using those
 addresses, so add a new file name instead of replacing or removing an image.
 
-The contact form notifies the owner only when all of these are in place. Until then it
-stores the inquiry and logs that email is not configured:
+The contact form emails each inquiry to the owner and keeps no copy. It does not use the
+Supabase project that Lovable created. Until all of these are in place, it tells the visitor to
+use the email link instead:
 
-- A `send_email` binding named `EMAIL` on the Worker, with the sending domain set up in
-  Cloudflare Email Service. Limit it with `allowed_destination_addresses`.
-- `CONTACT_EMAIL_FROM`, an address on that domain, and `CONTACT_EMAIL_TO`, the inbox that receives inquiries: `contact@axiomdevelop.com`.
-- The `phone` column on `contact_submissions`, added through Lovable. Without it, an inquiry
-  that includes a phone number cannot be stored.
+- `TURNSTILE_SITE_KEY` and `TURNSTILE_HOSTNAMES`, set under `vars` in `wrangler.jsonc`. Previews
+  do not inherit them, so they have their own copy under `previews`. Hostnames are separated by
+  commas, and `*.example.com` allows every subdomain.
+- A `send_email` binding named `EMAIL`. The sending domain must be set up in Cloudflare Email
+  Service in the Worker's own account.
+- Three secrets, never stored in this repository:
+  - `TURNSTILE_SECRET`, the secret of that same widget.
+  - `CONTACT_EMAIL_FROM`, an address on the sending domain.
+  - `CONTACT_EMAIL_TO`, the inbox that receives inquiries, or several separated by commas. Everyone
+    listed sees the other addresses.
+
+Set each secret with `wrangler secret put` for the Worker, `wrangler preview base-config secret put`
+for new previews and `wrangler preview secret put` for an existing one. Deploys leave secrets alone
+but overwrite plain variables set in the dashboard.
+
+`hosting/setup.cjs` holds the same public values and must match `wrangler.jsonc`.
 
 ## Cloudflare Workers: development only
 

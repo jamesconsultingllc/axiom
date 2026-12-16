@@ -1,20 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MapPin, Mail } from "lucide-react";
-import { Site, PageTop, ProfileLink, pageHead } from "@/components/axiom/site";
-import { contactEmail, contactEmailHref } from "@/lib/contact";
+import { MapPin, Mail, Phone } from "lucide-react";
+import { ContactForm } from "@/components/axiom/contact-form";
+import { LinkedInLink, PageTop, ProfileLink, Site, pageHead } from "@/components/axiom/site";
+import { getTurnstileSiteKey } from "@/lib/contact-form.functions";
+import { approved, contactEmail, contactEmailHref } from "@/lib/contact";
+import { phoneHref } from "@/lib/phone";
 export const Route = createFileRoute("/contact")({
   head: () =>
     pageHead(
+      "/contact",
       "Connect with Axiom",
-      "Discuss development opportunities and partnerships with Axiom Development Partners in Atlanta, Georgia. Download our development profile.",
+      "Discuss development opportunities and partnerships with Axiom Development Partners in Atlanta, Georgia.",
     ),
+  // Without a key the page still works and the form points to the email link.
+  loader: async () => ({ siteKey: await getTurnstileSiteKey().catch(() => "") }),
   component: Contact,
 });
 function Contact() {
+  const { siteKey } = Route.useLoaderData();
   return (
-    <Site>
+    <Site invitation={false}>
       <PageTop
-        label="04 / Let’s connect"
+        label="Let’s connect"
         title="Let’s find what’s possible."
         description="A property with potential. A partnership with purpose. A conversation about the next chapter."
       />
@@ -26,6 +33,16 @@ function Contact() {
           <p className="prose flex items-center gap-2 mt-5">
             <MapPin size={15} /> Atlanta, Georgia
           </p>
+          <a className="text-link max-w-full break-all" href={contactEmailHref}>
+            <Mail size={16} className="shrink-0" />
+            {contactEmail}
+          </a>
+          {approved.phone && (
+            <a className="text-link" href={phoneHref(approved.phone) ?? undefined}>
+              <Phone size={16} /> {approved.phone}
+            </a>
+          )}
+          <LinkedInLink />
           <ProfileLink />
         </div>
         <div className="contact-panel">
@@ -35,21 +52,11 @@ function Contact() {
             Build a relationship.
           </h2>
           <p className="prose">
-            We welcome introductions from property owners, public agencies, capital partners, and
-            fellow development professionals.
+            If you own a property, see a redevelopment opportunity, or would like to explore a
+            strategic partnership with Axiom, we welcome a thoughtful introduction. Share a little
+            about your interest, and we can determine whether a conversation makes sense.
           </p>
-          <ul className="detail-list">
-            <li>Property location and current use</li>
-            <li>Your role and proposed partnership</li>
-            <li>Site control, timing, and available information</li>
-          </ul>
-          <p className="prose">
-            Have a property or partnership in mind? Let’s start a conversation.
-          </p>
-          <a className="text-link max-w-full break-all" href={contactEmailHref}>
-            <Mail size={16} className="shrink-0" />
-            {contactEmail}
-          </a>
+          <ContactForm siteKey={siteKey} />
         </div>
       </section>
     </Site>
