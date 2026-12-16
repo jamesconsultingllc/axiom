@@ -83,6 +83,19 @@ describe("Sending an inquiry", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Your inquiry has been received");
   });
 
+  it("shows a new security check for another inquiry", async () => {
+    submit.mockResolvedValue({ ok: true });
+    const widget = vi.spyOn(window.turnstile!, "render");
+    render(<ContactForm siteKey="site-key" />);
+    fill();
+    await act(async () => void send());
+    expect(window.turnstile!.remove).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: /another inquiry/i }));
+    expect(widget).toHaveBeenCalledTimes(2);
+    expect(widget.mock.calls[1]![0]).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /send inquiry/i })).toBeEnabled();
+  });
+
   it("keeps what was typed when sending fails", async () => {
     submit.mockResolvedValue({ ok: false, error: "Please use the email link instead." });
     render(<ContactForm siteKey="site-key" />);

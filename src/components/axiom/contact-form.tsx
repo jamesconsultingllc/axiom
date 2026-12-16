@@ -61,6 +61,8 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
   const aboutProperty = values.interest !== "" && interests[values.interest].aboutProperty;
 
   useEffect(() => {
+    // The thank-you message replaces the form, so each new form needs its own widget.
+    if (submitted) return;
     if (!siteKey) {
       setWidgetError(
         "The secure form is temporarily unavailable. Please use the email link instead.",
@@ -117,7 +119,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey]);
+  }, [siteKey, submitted]);
 
   function updateField<K extends keyof ContactFormFields>(field: K, value: ContactFormFields[K]) {
     setValues((current) => ({ ...current, [field]: value }));
