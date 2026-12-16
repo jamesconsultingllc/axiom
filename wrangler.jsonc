@@ -1,0 +1,18 @@
+{
+  "name": "axiom-1498609891",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "env": {
+    "dev": {
+      "assets": {
+        "directory": "./public"
+      },
+      "previews": {}
+    },
+    "prod": {
+      "assets": {
+        "directory": "./public"
+      }
+    }
+  }
+}
