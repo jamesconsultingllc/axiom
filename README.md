@@ -47,10 +47,12 @@ use the email link instead:
   commas, and `*.example.com` allows every subdomain.
 - `TURNSTILE_SECRET`, the secret of that same widget. Set it with `wrangler secret put` for the
   Worker and `wrangler preview secret put` for a preview. Never put it in a file here.
-- A `send_email` binding named `EMAIL` on the Worker, with the sending domain set up in
-  Cloudflare Email Service. Limit it with `allowed_destination_addresses`.
-- `CONTACT_EMAIL_FROM`, an address on that domain, and
-  `CONTACT_EMAIL_TO`, the inbox that receives inquiries. Both belong under `vars` too.
+- A `send_email` binding named `EMAIL`, limited to one sender and one recipient. The sending domain
+  must be set up in Cloudflare Email Service in the Worker's own account.
+- `CONTACT_EMAIL_FROM`, an address on that domain, and `CONTACT_EMAIL_TO`, the inbox that receives
+  inquiries. Both are under `vars`; when either changes, change the binding's allowed addresses too.
+
+`hosting/setup.cjs` holds the same values and must match `wrangler.jsonc`.
 
 ## Cloudflare Workers: development only
 

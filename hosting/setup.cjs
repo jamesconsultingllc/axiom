@@ -81,8 +81,17 @@ function setup(provider, root, run = execSync, ...options) {
   const vars = (hostnames) => ({
     TURNSTILE_SITE_KEY: "0x4AAAAAAGhjw92czcK8xNf0",
     TURNSTILE_HOSTNAMES: hostnames,
+    CONTACT_EMAIL_FROM: "website@axiom.jamesconsulting.biz",
     CONTACT_EMAIL_TO: "contact@axiomdevelop.com",
   });
+  // The form can only email the owner, and only as the website.
+  const send_email = [
+    {
+      name: "EMAIL",
+      allowed_destination_addresses: ["contact@axiomdevelop.com"],
+      allowed_sender_addresses: ["website@axiom.jamesconsulting.biz"],
+    },
+  ];
   const config = {
     name,
     compatibility_date: "2026-01-01",
@@ -94,8 +103,9 @@ function setup(provider, root, run = execSync, ...options) {
             compatibility_flags: ["nodejs_compat"],
             assets: { directory: "./.output/public", binding: "ASSETS" },
             vars: vars("axiom.jamesconsulting.biz"),
-            // Previews do not inherit vars.
-            previews: { vars: vars("*.axiom.jamesconsulting.biz") },
+            send_email,
+            // Previews do not inherit vars or bindings.
+            previews: { vars: vars("*.axiom.jamesconsulting.biz"), send_email },
             routes: [
               { pattern: "axiom.jamesconsulting.biz", custom_domain: true, previews_enabled: true },
             ],
