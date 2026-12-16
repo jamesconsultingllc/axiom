@@ -1,4 +1,12 @@
 Feature: Select one host for a new or existing GitHub client repository
+  Scenario: Publish the Axiom site to development only
+    Given the reviewed site and configuration match origin/develop
+    When I explicitly provision the dev Worker in James Consulting
+    Then only the repository-specific dev environment is deployed
+    And axiom.jamesconsulting.biz serves the rendered website instead of the starter
+    And the logo, architecture photo and company profile are served with the site
+    And keyboard visitors can skip navigation or tab through the opened mobile navigation
+
   Scenario: Cloudflare Workers Builds
     When I select Cloudflare in a client repository
     Then the project has repository-specific dev and prod Worker environments
